@@ -1,14 +1,12 @@
 codeunit 70800 "LH ACM Get Environment"
 {
     var
-        TESAdminCentreAPI: Codeunit "LH ACM Admin Centre API";
+        AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
 
     procedure GetEnvironments(var CustomerTenant: Record "LH ACM Customer Tenant")
-    var
-        Response: Text;
     begin
         ClearCustomerEnvironments(CustomerTenant);
-        ProcessReponse(CustomerTenant, TESAdminCentreAPI.GetEnvironments(CustomerTenant."Tenant Id"));
+        ProcessReponse(CustomerTenant, AdminCentreAPI.GetEnvironments(CustomerTenant."Tenant ID"));
         Commit();
 
         CustomerTenant.GetUsedStorageForEnvironments();
@@ -16,9 +14,9 @@ codeunit 70800 "LH ACM Get Environment"
 
     local procedure ProcessReponse(CustomerTenant: Record "LH ACM Customer Tenant"; Response: Text)
     var
-        JsonToken: JsonToken;
         JsonArray: JsonArray;
         Environment: JsonToken;
+        JsonToken: JsonToken;
     begin
         if Response = '' then
             exit;
@@ -46,8 +44,9 @@ codeunit 70800 "LH ACM Get Environment"
         // Region
         CustomerEnvironment."Country Code" := EnvironmentObject.GetText('countryCode');
         CustomerEnvironment."Ring Name" := EnvironmentObject.GetText('ringName');
-        CustomerEnvironment."Location" := EnvironmentObject.GetText('locationName');
+        CustomerEnvironment.Location := EnvironmentObject.GetText('locationName');
         CustomerEnvironment."Geo Name" := EnvironmentObject.GetText('geoName');
+        CustomerEnvironment."App Source Update Cadence" := EnvironmentObject.GetText('appSourceAppsUpdateCadence');
 
         // Version Details
         CopyVersionObject(EnvironmentObject, CustomerEnvironment);
@@ -78,6 +77,7 @@ codeunit 70800 "LH ACM Get Environment"
     begin
         GetUsedStorageForEnvironment(CustomerTenant, CustomerEnvironment);
         GetUpdateSettingsForEnvironment(CustomerTenant, CustomerEnvironment);
+        GetUpdateOptionsForEnvironment(CustomerEnvironment);
         GetInstalledApps(CustomerTenant, CustomerEnvironment);
     end;
 
@@ -95,10 +95,10 @@ codeunit 70800 "LH ACM Get Environment"
 
     local procedure GetUpdateSettingsForEnvironment(CustomerTenant: Record "LH ACM Customer Tenant"; var CustomerEnvironment: Record "LH ACM Customer Environment")
     var
-        Response: Text;
         JsonObject: JsonObject;
+        Response: Text;
     begin
-        Response := TESAdminCentreAPI.GetUpdateSettingsForEnvironment(CustomerTenant."Tenant Id", CustomerEnvironment."Environment Name");
+        Response := AdminCentreAPI.GetUpdateSettingsForEnvironment(CustomerTenant."Tenant ID", CustomerEnvironment."Environment Name");
         if Response = '' then
             exit;
 
@@ -107,5 +107,57 @@ codeunit 70800 "LH ACM Get Environment"
         CustomerEnvironment."Preferred End Time" := JsonObject.GetDateTime('preferredEndTimeUtc', true);
         CustomerEnvironment."Time Zone Id" := JsonObject.GetText('timeZoneId');
         CustomerEnvironment.Modify(true);
+    end;
+
+    local procedure GetUpdateOptionsForEnvironment(var CustomerEnvironment: Record "LH ACM Customer Environment")
+    var
+        EnvUpdateSchedule: Record "LH ACM Env. Update Schedule";
+        Month, Year : Integer;
+        JsonArray: JsonArray;
+        ExpectedAvailabilityJsonObject, ScheduleDetailsJsonObject, UpdateJsonObject : JsonObject;
+        JsonToken: JsonToken;
+        Update: JsonToken;
+        Response: Text;
+    begin
+        if not CustomerEnvironment.IsActiveState() then
+            exit;
+
+        Response := AdminCentreAPI.GetUpdateOptionsForEnvironment(CustomerEnvironment);
+        if Response = '' then
+            exit;
+
+        JsonToken.ReadFrom(Response);
+        if not JsonToken.SelectToken('value', JsonToken) then
+            exit;
+
+        JsonArray := JsonToken.AsArray();
+        foreach Update in JsonArray do begin
+            UpdateJsonObject := Update.AsObject();
+            EnvUpdateSchedule.Init();
+            EnvUpdateSchedule."Tenant Id" := CustomerEnvironment."Tenant ID";
+            EnvUpdateSchedule."Environment Name" := CustomerEnvironment."Environment Name";
+            EnvUpdateSchedule."Target Version" := UpdateJsonObject.GetText('targetVersion', true);
+            EnvUpdateSchedule.Selected := UpdateJsonObject.GetBoolean('selected', true);
+            EnvUpdateSchedule.Available := UpdateJsonObject.GetBoolean('available', true);
+
+            if UpdateJsonObject.Contains('scheduleDetails') then begin
+                ScheduleDetailsJsonObject := UpdateJsonObject.GetObject('scheduleDetails');
+                EnvUpdateSchedule."Latest Selectable DateTime" := ScheduleDetailsJsonObject.GetDateTime('latestSelectableDateTime', true);
+                EnvUpdateSchedule."Scheduled Update DateTime" := ScheduleDetailsJsonObject.GetDateTime('selectedDateTime', true);
+                EnvUpdateSchedule."Ignore Update Window" := ScheduleDetailsJsonObject.GetBoolean('ignoreUpdateWindow', true);
+                EnvUpdateSchedule."Rollout Status" := ScheduleDetailsJsonObject.GetText('rolloutStatus', true);
+            end;
+
+            if UpdateJsonObject.Contains('expectedAvailability') then begin
+                ExpectedAvailabilityJsonObject := UpdateJsonObject.GetObject('expectedAvailability');
+                Month := ExpectedAvailabilityJsonObject.GetInteger('month', true);
+                Year := ExpectedAvailabilityJsonObject.GetInteger('year', true);
+                EnvUpdateSchedule."Expected Availability" := DMY2Date(1, Month, Year);
+            end;
+
+            EnvUpdateSchedule."Target Version Type" := UpdateJsonObject.GetText('targetVersionType', true);
+
+            EnvUpdateSchedule.Insert(true);
+        end;
     end;
 }

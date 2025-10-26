@@ -25,5 +25,10 @@ permissionset 70800 LHACMPermission
         page "LH ACM Customer Tenant Card" = X,
         page "LH ACM Customer Tenants" = X,
         page "LH ACM Environment App" = X,
-        page "LH ACM Partner Setup" = X;
+        page "LH ACM Partner Setup" = X,
+        tabledata "LH ACM Env. Update Schedule" = RIMD,
+        table "LH ACM Env. Update Schedule" = X,
+        tabledata "LH ACM App Update" = RIMD,
+        table "LH ACM App Update" = X,
+        page "LH ACM Environment Schedule" = X;
 }

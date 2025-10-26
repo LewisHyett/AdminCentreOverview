@@ -1,13 +1,13 @@
 page 70803 "LH ACM Customer Environments"
 {
-    Caption = 'Customer Environments';
-    PageType = List;
     ApplicationArea = All;
-    UsageCategory = Administration;
-    SourceTable = "LH ACM Customer Environment";
+    Caption = 'Customer Environments';
+    DeleteAllowed = false;
     InsertAllowed = false;
     ModifyAllowed = false;
-    DeleteAllowed = false;
+    PageType = List;
+    SourceTable = "LH ACM Customer Environment";
+    UsageCategory = Administration;
 
     layout
     {
@@ -16,6 +16,10 @@ page 70803 "LH ACM Customer Environments"
             repeater(Control01)
             {
                 FreezeColumn = "Environment Name";
+                field("Customer Name"; Rec."Customer Name")
+                {
+
+                }
                 field("Tenant Id"; Rec."Tenant ID")
                 {
                 }
@@ -35,6 +39,9 @@ page 70803 "LH ACM Customer Environments"
                 field("Version"; Rec."Version")
                 {
                 }
+                field("Available Update Version"; Rec."Available Update Version")
+                {
+                }
                 field(Status; Rec.Status)
                 {
                 }
@@ -46,13 +53,14 @@ page 70803 "LH ACM Customer Environments"
                 }
                 field(Apps; Rec.Apps)
                 {
-
                 }
                 field(Location; Rec.Location)
                 {
+                    Visible = false;
                 }
                 field("Geo Name"; Rec."Geo Name")
                 {
+                    Visible = false;
                 }
                 field("Preferred End Time"; Rec."Preferred End Time")
                 {
@@ -88,7 +96,6 @@ page 70803 "LH ACM Customer Environments"
                 trigger OnAction()
                 var
                     CustomerEnvironment: Record "LH ACM Customer Environment";
-                    GetApps: Codeunit "LH ACM Apps";
                 begin
                     CurrPage.SetSelectionFilter(CustomerEnvironment);
                     if CustomerEnvironment.FindSet() then

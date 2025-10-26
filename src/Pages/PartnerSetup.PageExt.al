@@ -1,13 +1,12 @@
 page 70802 "LH ACM Partner Setup"
 {
-    Caption = 'Partner Setup';
-    PageType = Card;
     ApplicationArea = All;
-    UsageCategory = Administration;
-    SourceTable = "LH ACM Partner Setup";
-
-    InsertAllowed = false;
+    Caption = 'Partner Setup';
     DeleteAllowed = false;
+    InsertAllowed = false;
+    PageType = Card;
+    SourceTable = "LH ACM Partner Setup";
+    UsageCategory = Administration;
 
     layout
     {

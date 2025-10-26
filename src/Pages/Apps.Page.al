@@ -1,13 +1,13 @@
 page 70804 "LH ACM Environment App"
 {
-    Caption = 'Environment Apps';
-    PageType = List;
     ApplicationArea = All;
-    UsageCategory = Administration;
-    SourceTable = "LH ACM Environment App";
+    Caption = 'Environment Apps';
+    DeleteAllowed = false;
     InsertAllowed = false;
     ModifyAllowed = false;
-    DeleteAllowed = false;
+    PageType = List;
+    SourceTable = "LH ACM Environment App";
+    UsageCategory = Administration;
 
     layout
     {
@@ -15,7 +15,12 @@ page 70804 "LH ACM Environment App"
         {
             repeater(GroupName)
             {
-
+                field("Customer Tenant"; Rec."Tenant ID")
+                {
+                }
+                field("Environment Name"; Rec."Environment Name")
+                {
+                }
                 field("App Name"; Rec."App Name")
                 {
                 }
@@ -28,14 +33,13 @@ page 70804 "LH ACM Environment App"
                 field("App Version"; Rec."App Version")
                 {
                 }
-                field("Environment Name"; Rec."Environment Name")
+                field("Available Update Version"; Rec."Available Update Version")
+                {
+                }
+                field("App Type"; Rec."App Type")
                 {
                 }
                 field(State; Rec.State)
-                {
-
-                }
-                field("Customer Tenant"; Rec."Tenant ID")
                 {
                 }
             }

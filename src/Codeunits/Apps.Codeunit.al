@@ -1,14 +1,16 @@
 codeunit 70802 "LH ACM Apps"
 {
+    var
+        AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
+
     procedure GetInstalledApps(CustomerEnvironment: Record "LH ACM Customer Environment")
     var
         CustomerTenant: Record "LH ACM Customer Tenant";
-        AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
         Response: Text;
     begin
         CustomerTenant.Get(CustomerEnvironment."Tenant ID");
         ClearExistingEnvironmentApps(CustomerTenant, CustomerEnvironment);
-        Response := AdminCentreAPI.GetInstalledApps(CustomerTenant."Tenant Id", CustomerEnvironment."Environment Name");
+        Response := AdminCentreAPI.GetInstalledApps(CustomerTenant."Tenant ID", CustomerEnvironment."Environment Name");
         ProcessResponse(CustomerTenant, CustomerEnvironment, Response);
     end;
 
@@ -23,9 +25,8 @@ codeunit 70802 "LH ACM Apps"
 
     local procedure ProcessResponse(CustomerTenant: Record "LH ACM Customer Tenant"; CustomerEnvironment: Record "LH ACM Customer Environment"; Response: Text)
     var
-        JsonToken: JsonToken;
         JsonArray: JsonArray;
-        App: JsonToken;
+        JsonToken: JsonToken;
     begin
         if Response = '' then
             exit;
@@ -34,9 +35,19 @@ codeunit 70802 "LH ACM Apps"
         if not JsonToken.SelectToken('value', JsonToken) then
             exit;
 
+        ProcessApps(CustomerEnvironment, JsonToken);
+    end;
+
+    local procedure ProcessApps(var CustomerEnvironment: Record "LH ACM Customer Environment"; var JsonToken: JsonToken)
+    var
+        JsonArray: JsonArray;
+        App: JsonToken;
+    begin
         JsonArray := JsonToken.AsArray();
         foreach App in JsonArray do
             ProcessApp(CustomerEnvironment, App.AsObject());
+
+        GetRelatedValues(CustomerEnvironment);
     end;
 
     local procedure ProcessApp(CustomerEnvironment: Record "LH ACM Customer Environment"; App: JsonObject)
@@ -54,5 +65,53 @@ codeunit 70802 "LH ACM Apps"
         EnvironmentApps.State := App.GetText('state');
         EnvironmentApps.Insert();
     end;
+
+    local procedure GetRelatedValues(CustomerEnvironment: Record "LH ACM Customer Environment"; EnvironmentApps: Record "LH ACM Environment App")
+    begin
+    end;
+
+    local procedure GetRelatedValues(CustomerEnvironment: Record "LH ACM Customer Environment")
+    begin
+        GetAppUpdates(CustomerEnvironment);
+    end;
+
+    local procedure GetAppUpdates(var CustomerEnvironment: Record "LH ACM Customer Environment")
+    var
+        AppUpdate: Record "LH ACM App Update";
+        AppUJsonArrays: JsonArray;
+        App: JsonToken;
+        JsonToken: JsonToken;
+        Response: Text;
+    begin
+        Response := AdminCentreAPI.GetAvailableAppUpdates(CustomerEnvironment);
+        if Response = '' then
+            exit;
+
+        JsonToken.ReadFrom(Response);
+        if not JsonToken.SelectToken('value', JsonToken) then
+            exit;
+
+        AppUJsonArrays := JsonToken.AsArray();
+        foreach App in AppUJsonArrays do begin
+
+            AppUpdate.Reset();
+            AppUpdate.SetRange("Tenant ID", CustomerEnvironment."Tenant ID");
+            AppUpdate.SetRange("Environment Name", CustomerEnvironment."Environment Name");
+            AppUpdate.SetRange("App ID", App.AsObject().GetText('appId'));
+            if AppUpdate.FindFirst() then
+                AppUpdate.Delete(true);
+
+            AppUpdate.Init();
+            AppUpdate."Tenant ID" := CustomerEnvironment."Tenant ID";
+            AppUpdate."Environment Name" := CustomerEnvironment."Environment Name";
+            AppUpdate."App ID" := App.AsObject().GetText('appId');
+            AppUpdate."App Version" := App.AsObject().GetText('version');
+            AppUpdate."App Name" := App.AsObject().GetText('name');
+            AppUpdate."App Publisher" := App.AsObject().GetText('publisher');
+            AppUpdate.Insert();
+        end;
+    end;
+
+
 
 }

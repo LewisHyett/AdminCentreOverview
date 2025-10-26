@@ -2,8 +2,8 @@ table 70800 "LH ACM Customer Tenant"
 {
     Caption = 'Customer Tenant';
     DataClassification = CustomerContent;
-    LookupPageId = "LH ACM Customer Tenants";
     DrillDownPageId = "LH ACM Customer Tenant Card";
+    LookupPageId = "LH ACM Customer Tenants";
 
     fields
     {
@@ -12,7 +12,7 @@ table 70800 "LH ACM Customer Tenant"
         }
         field(2; "Customer No."; Code[20])
         {
-            TableRelation = "Customer";
+            TableRelation = Customer;
             trigger OnValidate()
             var
                 Customer: Record Customer;
@@ -25,35 +25,33 @@ table 70800 "LH ACM Customer Tenant"
         {
             DataClassification = ToBeClassified;
         }
-
-        field(4; "Domain"; Text[50])
+        field(4; Domain; Text[50])
         {
         }
-        field(5; "Environments"; Integer)
+        field(5; Environments; Integer)
         {
+            CalcFormula = count("LH ACM Customer Environment" where("Tenant ID" = field("Tenant ID")));
             Editable = false;
             FieldClass = FlowField;
-            CalcFormula = Count("LH ACM Customer Environment" where("Tenant ID" = field("Tenant ID")));
         }
         field(6; "Used Capacity (GB)"; Decimal)
         {
+            CalcFormula = sum("LH ACM Customer Environment"."Used Size (GB)" where("Tenant ID" = field("Tenant ID")));
+            DecimalPlaces = 0 : 2;
             Editable = false;
             FieldClass = FlowField;
-            CalcFormula = Sum("LH ACM Customer Environment"."Used Size (GB)" where("Tenant ID" = field("Tenant ID")));
             ToolTip = 'Total used storage capacity across all environments for this tenant in gigabytes.';
-            DecimalPlaces = 0 : 2;
         }
         field(7; "Total Capacity Allowed (GB)"; Decimal)
         {
-            Editable = false;
             DecimalPlaces = 0 : 2;
+            Editable = false;
         }
         field(8; "Production Environment Quota"; Integer)
         {
         }
         field(9; "Sandbox Environment Quota"; Integer)
         {
-
         }
         field(10; "Default (Storage GB)"; Decimal)
         {
@@ -83,8 +81,8 @@ table 70800 "LH ACM Customer Tenant"
 
     procedure GetUsedStorageForEnvironments()
     var
-        SessionId: Integer;
         Notification: Notification;
+        SessionId: Integer;
     begin
         if GuiAllowed then begin
             Notification.Message('Retrieving storage data in the background...');
@@ -94,5 +92,4 @@ table 70800 "LH ACM Customer Tenant"
         end else
             Codeunit.Run(Codeunit::"LH ACM Admin Get Used Storage", Rec);
     end;
-
 }

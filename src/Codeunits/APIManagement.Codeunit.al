@@ -2,15 +2,14 @@ codeunit 70801 "LH ACM Admin Centre API"
 {
     trigger OnRun()
     begin
-
     end;
 
     var
         PartnerSetup: Record "LH ACM Partner Setup";
-        RestClient: Codeunit "Rest Client";
         HttpAuthOAuthClientCredentials: Codeunit HttpAuthOAuthClientCredentials;
-        GlobalTenantId: Text;
+        RestClient: Codeunit "Rest Client";
         Initialised: Boolean;
+        GlobalTenantId: Text;
 
     procedure Initialise(TenantId: Text)
     begin
@@ -46,9 +45,7 @@ codeunit 70801 "LH ACM Admin Centre API"
 
     local procedure Get(Url: Text): Text;
     var
-        HttpRequestMessage: Codeunit "Http Request Message";
         HttpResponseMessage: Codeunit "Http Response Message";
-        HttpContent: Codeunit "Http Content";
         ResponseText: Text;
     begin
         HttpResponseMessage := RestClient.Get(Url);
@@ -58,7 +55,6 @@ codeunit 70801 "LH ACM Admin Centre API"
 
     procedure GetEnvironments(TenantId: Text): Text
     var
-        HttpResponseMessage: Codeunit "Http Response Message";
         EnvironmentsUrl: Label 'admin/v2.26/applications/BusinessCentral/environments';
     begin
         Initialise(TenantId);
@@ -95,5 +91,15 @@ codeunit 70801 "LH ACM Admin Centre API"
         exit(Get(GetBaseUrl() + '/admin/v2.26/environments/quotas'));
     end;
 
+    internal procedure GetUpdateOptionsForEnvironment(var CustomerEnvironment: Record "LH ACM Customer Environment"): Text
+    begin
+        Initialise(CustomerEnvironment."Tenant ID");
+        exit(Get(GetBaseUrl() + 'admin/v2.27/applications/BusinessCentral/environments/' + CustomerEnvironment."Environment Name" + '/updates'));
+    end;
 
+    internal procedure GetAvailableAppUpdates(CustomerEnvironment: Record "LH ACM Customer Environment"): Text
+    begin
+        Initialise(CustomerEnvironment."Tenant ID");
+        exit(Get(GetBaseUrl() + '/admin/v2.25/applications/BusinessCentral/environments/' + CustomerEnvironment."Environment Name" + '/apps/availableUpdates'));
+    end;
 }

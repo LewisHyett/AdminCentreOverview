@@ -1,7 +1,7 @@
 table 70802 "LH ACM Partner Setup"
 {
-    DataClassification = EndUserIdentifiableInformation;
     Caption = 'Partner Setup';
+    DataClassification = EndUserIdentifiableInformation;
 
     fields
     {
@@ -9,7 +9,6 @@ table 70802 "LH ACM Partner Setup"
         {
             DataClassification = ToBeClassified;
         }
-
         field(2; "Client Id"; Text[50])
         {
             DataClassification = ToBeClassified;

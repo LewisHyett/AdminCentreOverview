@@ -2,8 +2,8 @@ table 70803 "LH ACM Environment App"
 {
     Caption = 'Environment App';
     DataClassification = ToBeClassified;
-    LookupPageId = "LH ACM Environment App";
     DrillDownPageId = "LH ACM Environment App";
+    LookupPageId = "LH ACM Environment App";
 
     fields
     {
@@ -13,7 +13,7 @@ table 70803 "LH ACM Environment App"
         }
         field(2; "Environment Name"; Text[100])
         {
-
+            TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant ID"));
         }
         field(4; "App ID"; Text[50])
         {
@@ -30,8 +30,14 @@ table 70803 "LH ACM Environment App"
         field(8; "App Type"; Text[50])
         {
         }
-        field(9; "State"; Text[50])
+        field(9; State; Text[50])
         {
+        }
+        field(10; "Available Update Version"; Text[20])
+        {
+            Editable = false;
+            FieldClass = FlowField;
+            CalcFormula = Lookup("LH ACM App Update"."App Version" where("Tenant ID" = field("Tenant ID"), "Environment Name" = field("Environment Name"), "App ID" = field("App ID")));
         }
     }
 
@@ -43,8 +49,16 @@ table 70803 "LH ACM Environment App"
         }
         key(Key2; "App Publisher", "App Name")
         {
-
         }
     }
 
+    trigger OnDelete()
+    var
+        AppUpdate: Record "LH ACM App Update";
+    begin
+        AppUpdate.SetRange("Tenant ID", Rec."Tenant ID");
+        AppUpdate.SetRange("Environment Name", Rec."Environment Name");
+        AppUpdate.SetRange("App ID", Rec."App ID");
+        AppUpdate.DeleteAll();
+    end;
 }

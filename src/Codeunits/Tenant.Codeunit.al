@@ -10,10 +10,10 @@ codeunit 70804 "LH ACM Admin Tenant"
 
     local procedure GetQuotas(var CustomerTenant: Record "LH ACM Customer Tenant")
     var
-        Response: Text;
-        JsonObject: JsonObject;
         EnvironmentCountJsonObject: JsonObject;
+        JsonObject: JsonObject;
         JsonToken: JsonToken;
+        Response: Text;
     begin
         ResetQuotas(CustomerTenant);
 

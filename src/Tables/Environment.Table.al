@@ -2,8 +2,8 @@ table 70801 "LH ACM Customer Environment"
 {
     Caption = 'Customer Environment';
     DataClassification = ToBeClassified;
-    LookupPageId = "LH ACM Customer Environments";
     DrillDownPageId = "LH ACM Customer Environments";
+    LookupPageId = "LH ACM Customer Environments";
 
     fields
     {
@@ -17,7 +17,7 @@ table 70801 "LH ACM Customer Environment"
         field(3; "Environment Name"; Text[50])
         {
         }
-        field(4; "Name"; Text[100])
+        field(4; Name; Text[100])
         {
         }
         field(5; "Country Code"; Code[10])
@@ -28,7 +28,6 @@ table 70801 "LH ACM Customer Environment"
         }
         field(7; "Version"; Text[20])
         {
-            DataClassification = ToBeClassified;
         }
         field(8; "Grace Period Start Date"; DateTime)
         {
@@ -44,7 +43,7 @@ table 70801 "LH ACM Customer Environment"
         field(11; "App Source Update Cadence"; Text[50])
         {
         }
-        field(12; "Location"; Text[30])
+        field(12; Location; Text[30])
         {
         }
         field(13; "Geo Name"; Text[30])
@@ -66,23 +65,29 @@ table 70801 "LH ACM Customer Environment"
         {
             ToolTip = 'Windows time zone identifier';
         }
-        field(100; "Apps"; Integer)
+        field(18; "Available Update Version"; Text[20])
         {
+            CalcFormula = max("LH ACM Env. Update Schedule"."Target Version" where("Tenant Id" = field("Tenant ID"), "Environment Name" = field("Environment Name"), Available = const(true)));
             Editable = false;
             FieldClass = FlowField;
-            CalcFormula = Count("LH ACM Environment App" where("Tenant ID" = field("Tenant ID"), "Environment Name" = field("Environment Name")));
         }
-        field(101; "Domain"; Text[50])
+        field(100; Apps; Integer)
         {
+            CalcFormula = count("LH ACM Environment App" where("Tenant ID" = field("Tenant ID"), "Environment Name" = field("Environment Name")));
             Editable = false;
             FieldClass = FlowField;
-            CalcFormula = Lookup("LH ACM Customer Tenant".Domain where("Tenant ID" = field("Tenant ID")));
+        }
+        field(101; Domain; Text[50])
+        {
+            CalcFormula = lookup("LH ACM Customer Tenant".Domain where("Tenant ID" = field("Tenant ID")));
+            Editable = false;
+            FieldClass = FlowField;
         }
         field(102; "Customer Name"; Text[100])
         {
+            CalcFormula = lookup("LH ACM Customer Tenant"."Customer Name" where("Tenant ID" = field("Tenant ID")));
             Editable = false;
             FieldClass = FlowField;
-            CalcFormula = Lookup("LH ACM Customer Tenant"."Customer Name" where("Tenant ID" = field("Tenant ID")));
         }
     }
 
@@ -99,11 +104,16 @@ table 70801 "LH ACM Customer Environment"
 
     trigger OnDelete()
     var
+        EnvUpdateSchedule: Record "LH ACM Env. Update Schedule";
         EnvApps: Record "LH ACM Environment App";
     begin
         EnvApps.SetRange("Tenant ID", Rec."Tenant ID");
         EnvApps.SetRange("Environment Name", Rec."Environment Name");
         EnvApps.DeleteAll(true);
+
+        EnvUpdateSchedule.SetRange("Tenant Id", Rec."Tenant ID");
+        EnvUpdateSchedule.SetRange("Environment Name", Rec."Environment Name");
+        EnvUpdateSchedule.DeleteAll(true);
     end;
 
     procedure GetInstalledApps()

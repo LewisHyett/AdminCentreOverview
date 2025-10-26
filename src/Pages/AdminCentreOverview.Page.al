@@ -1,14 +1,13 @@
 page 70805 "LH ACM Admin Centre Overview"
 {
-    Caption = 'Admin Centre Overview';
-    PageType = List;
     ApplicationArea = All;
-    UsageCategory = Administration;
+    Caption = 'Admin Centre Overview';
+    DeleteAllowed = false;
+    InsertAllowed = false;
+    PageType = List;
     SourceTable = "LH ACM Admin Centre Overview";
     SourceTableView = sorting("Tenant ID", Id);
-
-    InsertAllowed = false;
-    DeleteAllowed = false;
+    UsageCategory = Administration;
 
     layout
     {
@@ -20,22 +19,21 @@ page 70805 "LH ACM Admin Centre Overview"
                 field(CustomerNameFilter; CustomerNameFilter)
                 {
                     Caption = 'Customer Name';
-                    ToolTip = 'Filter the overview by customer name.';
-                    ApplicationArea = All;
                     Editable = true;
+                    ToolTip = 'Filter the overview by customer name.';
                 }
             }
             repeater(GroupName)
             {
                 Editable = false;
-                ShowAsTree = true;
                 IndentationColumn = Rec.Indentation;
                 IndentationControls = "Customer Name";
+                ShowAsTree = true;
                 TreeInitialState = CollapseAll;
                 field(Level; Rec.Indentation)
                 {
-                    Visible = false;
                     Editable = false;
+                    Visible = false;
                 }
                 field("Customer Name"; Rec."Customer Name")
                 {
@@ -53,7 +51,7 @@ page 70805 "LH ACM Admin Centre Overview"
                 {
                     StyleExpr = StyleExpr;
                 }
-                field("Status"; Rec.Status)
+                field(Status; Rec.Status)
                 {
                     StyleExpr = StyleExpr;
                 }
@@ -91,7 +89,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(CreateNewEnvironment)
                 {
                     Caption = 'Create New Environment';
-                    ApplicationArea = All;
                     Scope = Repeater;
 
                     trigger OnAction()
@@ -102,7 +99,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(CopyEnvironment)
                 {
                     Caption = 'Copy Environment';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -112,7 +108,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(DeleteEnvironment)
                 {
                     Caption = 'Delete Environment';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -122,7 +117,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(RecoverEnvironment)
                 {
                     Caption = 'Recover Environment';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -132,7 +126,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(RenameEnvironment)
                 {
                     Caption = 'Rename Environment';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -142,7 +135,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(RestoreEnvironment)
                 {
                     Caption = 'Restore Environment';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -156,7 +148,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(SetUpdateSettings)
                 {
                     Caption = 'Set Update Settings';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -166,7 +157,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(SetAppUpdateCadence)
                 {
                     Caption = 'Set App Update Cadence';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -176,7 +166,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(SelectTargetUpdateVersion)
                 {
                     Caption = 'Select Target Update Version';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -186,7 +175,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(RescheduleUpdate)
                 {
                     Caption = 'Reschedule Update';
-                    ApplicationArea = All;
                     Scope = Repeater;
                     trigger OnAction()
                     begin
@@ -194,7 +182,6 @@ page 70805 "LH ACM Admin Centre Overview"
                     end;
                 }
             }
-
         }
         area(Promoted)
         {
@@ -219,7 +206,6 @@ page 70805 "LH ACM Admin Centre Overview"
                 actionref(RestoreEnvironment_Promoted; RestoreEnvironment)
                 {
                 }
-
             }
             group(Category_Category5)
             {
@@ -258,8 +244,8 @@ page 70805 "LH ACM Admin Centre Overview"
     end;
 
     var
-        StyleExpr: Text;
         CustomerNameFilter: Text;
+        StyleExpr: Text;
 
     local procedure LoadData()
     var
@@ -289,7 +275,7 @@ page 70805 "LH ACM Admin Centre Overview"
                         Id += 1;
                         AddAppRow(CustomerTenant, CustomerEnvironment, EnvironmentApp, Id);
                     until EnvironmentApp.Next() = 0;
-            Until CustomerEnvironment.Next() = 0;
+            until CustomerEnvironment.Next() = 0;
     end;
 
     local procedure AddAppRow(var TESCustomerTenant: Record "LH ACM Customer Tenant"; var TESCustomerEnvironment: Record "LH ACM Customer Environment"; var TESEnvironmentApp: Record "LH ACM Environment App"; Id: Integer)
@@ -308,7 +294,6 @@ page 70805 "LH ACM Admin Centre Overview"
         Rec.Indentation := 1;
         Rec.Insert(true);
     end;
-
 
     local procedure AddEnvironmentRow(TESCustomerEnvironment: Record "LH ACM Customer Environment"; var TESCustomerTenant: Record "LH ACM Customer Tenant"; Id: Integer)
     begin

@@ -22,15 +22,15 @@ codeunit 70803 "LH ACM Admin Get Used Storage"
 
     local procedure GetUsedStorageForEnvironment(var CustomerEnvironment: Record "LH ACM Customer Environment")
     var
-        Response: Text;
-        JsonObject: JsonObject;
-        EnvSizeKilobytes: BigInteger;
         CustomerTenant: Record "LH ACM Customer Tenant";
+        EnvSizeKilobytes: BigInteger;
+        JsonObject: JsonObject;
+        Response: Text;
     begin
         if not CustomerEnvironment.IsActiveState() then
             exit;
 
-        Response := AdminCentreAPI.GetUsedStorageForEnvironment(CustomerTenant."Tenant Id", CustomerEnvironment."Environment Name");
+        Response := AdminCentreAPI.GetUsedStorageForEnvironment(CustomerTenant."Tenant ID", CustomerEnvironment."Environment Name");
         if Response = '' then
             exit;
 
@@ -42,11 +42,11 @@ codeunit 70803 "LH ACM Admin Get Used Storage"
 
     procedure GetUsedStorageForEnvironments(TenantId: Text[50])
     var
-        Response: Text;
-        JsonToken: JsonToken;
+        CustomerEnvironment: Record "LH ACM Customer Environment";
         JsonArray: JsonArray;
         Environment: JsonToken;
-        CustomerEnvironment: Record "LH ACM Customer Environment";
+        JsonToken: JsonToken;
+        Response: Text;
     begin
         Response := AdminCentreAPI.GetUsedStorageForEnvironments(TenantId);
         if Response = '' then

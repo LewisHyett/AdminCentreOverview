@@ -2,18 +2,23 @@
     "version": "0.2.0",
     "configurations": [        
         {
-            "name": "TESIP_Dev",
-            "request": "launch",
+            "name": "Publish: Your own server",
             "type": "al",
-            "environmentType": "Sandbox",
-            "environmentName": "TESIP_Dev",
+            "request": "launch",
+            "environmentType": "OnPrem",
+            "server": "http://tesip",
+            "serverInstance": "BC",
+            "authentication": "UserPassword",
             "startupObjectId": 22,
-            "startupObjectType": "Page",
             "breakOnError": "All",
+            "breakOnRecordWrite": "None",
             "launchBrowser": true,
-            "enableLongRunningSqlStatements": true,
             "enableSqlInformationDebugger": true,
-            "tenant": "72bed9e4-a1eb-4098-81b2-54ee0e71bba6",
+            "enableLongRunningSqlStatements": true,
+            "longRunningSqlStatementsThreshold": 500,
+            "numberOfSqlStatements": 10,
+            "tenant": "default",
+            "usePublicURLFromServer": true,
             "schemaUpdateMode": "ForceSync"
         }
     ]

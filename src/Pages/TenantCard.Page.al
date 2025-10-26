@@ -1,8 +1,8 @@
 page 70801 "LH ACM Customer Tenant Card"
 {
+    ApplicationArea = All;
     Caption = 'Customer Tenant Card';
     PageType = Card;
-    ApplicationArea = All;
     SourceTable = "LH ACM Customer Tenant";
 
     layout
@@ -44,21 +44,17 @@ page 70801 "LH ACM Customer Tenant Card"
                         Caption = 'Production';
                     }
                 }
-
                 group(StorageStats)
                 {
                     Caption = 'Storage Statistics';
                     field("Default (Storage GB)"; Rec."Default (Storage GB)")
                     {
-
                     }
                     field("Additional (Storage GB)"; Rec."Additional (Storage GB)")
                     {
-
                     }
                     field("User License (Storage GB)"; Rec."User License (Storage GB)")
                     {
-
                     }
                     field("Total Capacity Allowed (GB)"; Rec."Total Capacity Allowed (GB)")
                     {
@@ -67,7 +63,6 @@ page 70801 "LH ACM Customer Tenant Card"
                     {
                         StyleExpr = UsedCapacityStyle;
                     }
-
                 }
             }
         }

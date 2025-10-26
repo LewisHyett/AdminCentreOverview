@@ -7,7 +7,9 @@ page 70804 "LH ACM Environment App"
     ModifyAllowed = false;
     PageType = List;
     SourceTable = "LH ACM Environment App";
+    SourceTableView = sorting("Tenant ID", "App Publisher", "App Name");
     UsageCategory = Administration;
+    DataCaptionFields = "Tenant ID", "Environment Name";
 
     layout
     {
@@ -40,6 +42,138 @@ page 70804 "LH ACM Environment App"
                 {
                 }
                 field(State; Rec.State)
+                {
+                }
+            }
+        }
+    }
+
+    actions
+    {
+        area(Processing)
+        {
+            action(RefreshApps)
+            {
+                Caption = 'Refresh Apps';
+                ApplicationArea = All;
+                Image = Refresh;
+                ToolTip = 'Refresh apps from environment';
+
+                trigger OnAction()
+                var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
+                    TempCustomerEnvironment: Record "LH ACM Customer Environment" temporary;
+                    EnvironmentApp: Record "LH ACM Environment App";
+                begin
+                    CurrPage.SetSelectionFilter(EnvironmentApp);
+                    if EnvironmentApp.FindSet() then
+                        repeat
+                            CustomerEnvironment.SetRange("Tenant ID", EnvironmentApp."Tenant ID");
+                            CustomerEnvironment.SetRange("Environment Name", EnvironmentApp."Environment Name");
+                            if CustomerEnvironment.FindFirst() then begin
+                                TempCustomerEnvironment := CustomerEnvironment;
+                                if TempCustomerEnvironment.Insert() then;
+                            end;
+                        until EnvironmentApp.Next() = 0;
+
+
+                    if TempCustomerEnvironment.FindSet() then
+                        repeat
+                            TempCustomerEnvironment.GetInstalledApps();
+                        until TempCustomerEnvironment.Next() = 0;
+
+                    CurrPage.Update(false);
+                end;
+            }
+            action(UpgradeSelectedApps)
+            {
+                Caption = 'Upgrade Apps';
+                ApplicationArea = All;
+                Image = UpdateXML;
+                ToolTip = 'Upgrade selected apps';
+
+                trigger OnAction()
+                var
+                    ExecuteOperation: Report "LH ACM Execute Operation";
+                    EnvironmentApp: Record "LH ACM Environment App";
+                begin
+                    CurrPage.SetSelectionFilter(EnvironmentApp);
+                    EnvironmentApp.SetFilter("Available Update Version", '<>%1', '');
+                    ExecuteOperation.SetTableView(EnvironmentApp);
+                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Update App");
+                    ExecuteOperation.RunModal();
+                end;
+            }
+            action(InstallSelectedApps)
+            {
+                Caption = 'Install Apps';
+                ApplicationArea = All;
+                Image = AddAction;
+                ToolTip = 'Install selected apps';
+                Visible = false;
+
+                trigger OnAction()
+                var
+                    ExecuteOperation: Report "LH ACM Execute Operation";
+                begin
+                    CurrPage.SetSelectionFilter(Rec);
+                    ExecuteOperation.SetTableView(Rec);
+                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Install App");
+                    ExecuteOperation.RunModal();
+                end;
+            }
+            action(UninstallSelectedApps)
+            {
+                Caption = 'Uninstall Apps';
+                ApplicationArea = All;
+                Image = Delete;
+                ToolTip = 'Uninstall selected apps';
+
+                trigger OnAction()
+                var
+                    ExecuteOperation: Report "LH ACM Execute Operation";
+                begin
+                    CurrPage.SetSelectionFilter(Rec);
+                    ExecuteOperation.SetTableView(Rec);
+                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Uninstall App");
+                    ExecuteOperation.RunModal();
+                end;
+            }
+        }
+        area(Navigation)
+        {
+            action(ActionLog)
+            {
+                Caption = 'Action Log';
+                Image = View;
+                RunObject = page "LH ACM Action Log";
+                RunPageMode = View;
+                RunPageLink = "Tenant ID" = field("Tenant ID"), "Environment Name" = field("Environment Name"), "App Id" = field("App ID");
+            }
+        }
+        area(Promoted)
+        {
+            group(Category_Process)
+            {
+                actionref(RefreshApps_Promoted; RefreshApps)
+                {
+                }
+                actionref(UpgradeSelectedApps_Promoted; UpgradeSelectedApps)
+                {
+                }
+                actionref(InstallSelectedApps_Promoted; InstallSelectedApps)
+                {
+                }
+                actionref(UninstallSelectedApps_Promoted; UninstallSelectedApps)
+                {
+                }
+
+            }
+            group(Category_Category4)
+            {
+                Caption = 'Log';
+
+                actionref(ActionLog_Promoted; ActionLog)
                 {
                 }
             }

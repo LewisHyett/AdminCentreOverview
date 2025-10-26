@@ -14,4 +14,6 @@ interface "LH ACM Operation"
     /// Validates if the operation can be executed
     /// </summary>
     procedure Validate(var ActionLog: Record "LH ACM Action Log"): Boolean;
+
+    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
 }

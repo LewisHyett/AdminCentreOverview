@@ -17,6 +17,21 @@ table 70803 "LH ACM Environment App"
         }
         field(4; "App ID"; Text[50])
         {
+            trigger OnValidate()
+            var
+                EnvironmentApp: Record "LH ACM Environment App";
+            begin
+                EnvironmentApp.SetLoadFields("App Name", "App Publisher", "App Version");
+                if EnvironmentApp.Get(Rec."Tenant ID", Rec."Environment Name", Rec."App ID") then begin
+                    Rec."App Name" := EnvironmentApp."App Name";
+                    Rec."App Publisher" := EnvironmentApp."App Publisher";
+                    Rec."App Version" := EnvironmentApp."App Version";
+                end else begin
+                    Rec."App Name" := '';
+                    Rec."App Publisher" := '';
+                    Rec."App Version" := '';
+                end;
+            end;
         }
         field(5; "App Name"; Text[100])
         {

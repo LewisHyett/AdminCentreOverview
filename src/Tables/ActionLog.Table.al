@@ -30,6 +30,46 @@ table 70805 "LH ACM Action Log"
         field(7; "App Id"; Text[50])
         {
         }
+        field(10; "Request Body"; Blob)
+        {
+            Caption = 'Request Body';
+        }
+        field(11; "Response"; Blob)
+        {
+            Caption = 'Response';
+        }
+        field(12; Parameters; Blob)
+        {
+            Caption = 'Parameters';
+        }
+        field(13; "Error Message"; Text[2048])
+        {
+            Caption = 'Error Message';
+        }
+        field(14; "Created Date Time"; DateTime)
+        {
+            Caption = 'Created Date Time';
+        }
+        field(15; "Completed Date Time"; DateTime)
+        {
+            Caption = 'Completed Date Time';
+        }
+        field(16; "Created By"; Code[50])
+        {
+            Caption = 'Created By';
+            DataClassification = EndUserIdentifiableInformation;
+        }
+        field(17; "Operation Id"; Text[50])
+        {
+        }
+        field(18; "App Name"; Text[50])
+        {
+            DataClassification = ToBeClassified;
+        }
+        field(19; "Operation Status"; Enum "LH ACM Operation Status")
+        {
+            DataClassification = ToBeClassified;
+        }
     }
 
     keys
@@ -39,4 +79,104 @@ table 70805 "LH ACM Action Log"
             Clustered = true;
         }
     }
+
+    procedure SetParameter(ParameterName: Text; ParameterValue: Text)
+    var
+        Parameters: JsonObject;
+        OutStream: OutStream;
+    begin
+        Parameters := GetParameters();
+        if Parameters.Contains(ParameterName) then
+            Parameters.Replace(ParameterName, ParameterValue)
+        else
+            Parameters.Add(ParameterName, ParameterValue);
+
+        Clear(Rec.Parameters);
+        Rec.Parameters.CreateOutStream(OutStream, TextEncoding::UTF8);
+        Parameters.WriteTo(OutStream);
+        Modify();
+    end;
+
+    procedure GetParameter(ParameterName: Text): Text
+    var
+        Parameters: JsonObject;
+        ParameterToken: JsonToken;
+    begin
+        Parameters := GetParameters();
+        if Parameters.Get(ParameterName, ParameterToken) then
+            exit(ParameterToken.AsValue().AsText());
+        exit('');
+    end;
+
+    local procedure GetParameters(): JsonObject
+    var
+        Parameters: JsonObject;
+        InStream: InStream;
+        ParametersText: Text;
+    begin
+        Rec.CalcFields(Parameters);
+        if not Rec.Parameters.HasValue then
+            exit(Parameters);
+
+        Rec.Parameters.CreateInStream(InStream, TextEncoding::UTF8);
+        InStream.Read(ParametersText);
+        if ParametersText = '' then
+            exit(Parameters);
+        if not Parameters.ReadFrom(ParametersText) then
+            exit(Parameters);
+        exit(Parameters);
+    end;
+
+    procedure SetRequestBody(RequestBody: JsonObject)
+    var
+        OutStream: OutStream;
+    begin
+        Rec."Request Body".CreateOutStream(OutStream, TextEncoding::UTF8);
+        RequestBody.WriteTo(OutStream);
+    end;
+
+    procedure GetRequestBody(): JsonObject
+    var
+        RequestBody: JsonObject;
+        InStream: InStream;
+        RequestBodyText: Text;
+    begin
+        if not Rec."Request Body".HasValue then
+            exit(RequestBody);
+
+        Rec.CalcFields("Request Body");
+        Rec."Request Body".CreateInStream(InStream, TextEncoding::UTF8);
+        InStream.ReadText(RequestBodyText);
+        RequestBody.ReadFrom(RequestBodyText);
+        exit(RequestBody);
+    end;
+
+    procedure SetResponse(Response: JsonObject)
+    var
+        OutStream: OutStream;
+    begin
+        Rec.Response.CreateOutStream(OutStream, TextEncoding::UTF8);
+        Response.WriteTo(OutStream);
+    end;
+
+    procedure GetResponse(): JsonObject
+    var
+        Response: JsonObject;
+        InStream: InStream;
+        ResponseText: Text;
+    begin
+        if not Rec.Response.HasValue then
+            exit(Response);
+
+        Rec.CalcFields(Response);
+        Rec.Response.CreateInStream(InStream, TextEncoding::UTF8);
+        InStream.ReadText(ResponseText);
+        Response.ReadFrom(ResponseText);
+        exit(Response);
+    end;
+
+    procedure GetImplementation() Result: Interface "LH ACM Operation"
+    begin
+        Result := Operation;
+    end;
 }

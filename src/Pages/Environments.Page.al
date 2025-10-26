@@ -104,6 +104,70 @@ page 70803 "LH ACM Customer Environments"
                         until CustomerEnvironment.Next() = 0;
                 end;
             }
+            action(UpgradeEnvironments)
+            {
+                Caption = 'Upgrade Environments';
+                Image = UpdateXML;
+                ToolTip = 'Schedule upgrade for selected environments';
+
+                trigger OnAction()
+                var
+                    ExecuteOperation: Report "LH ACM Execute Operation";
+                begin
+                    CurrPage.SetSelectionFilter(Rec);
+                    ExecuteOperation.SetTableView(Rec);
+                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Upgrade Environment");
+                    ExecuteOperation.RunModal();
+                end;
+            }
+            action(CopyEnvironments)
+            {
+                Caption = 'Copy Environments';
+                Image = Copy;
+                ToolTip = 'Copy selected environments';
+
+                trigger OnAction()
+                var
+                    ExecuteOperation: Report "LH ACM Execute Operation";
+                begin
+                    CurrPage.SetSelectionFilter(Rec);
+                    ExecuteOperation.SetTableView(Rec);
+                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Copy Environment");
+                    ExecuteOperation.RunModal();
+                end;
+            }
+            action(DeleteEnvironments)
+            {
+                Caption = 'Delete Environments';
+                Image = Delete;
+                ToolTip = 'Delete selected environments';
+
+                trigger OnAction()
+                var
+                    ExecuteOperation: Report "LH ACM Execute Operation";
+                begin
+                    CurrPage.SetSelectionFilter(Rec);
+                    ExecuteOperation.SetTableView(Rec);
+                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Delete Environment");
+                    ExecuteOperation.RunModal();
+                end;
+            }
+            action(RestoreEnvironments)
+            {
+                Caption = 'Restore Environments';
+                Image = Restore;
+                ToolTip = 'Restore selected environments to a previous point';
+
+                trigger OnAction()
+                var
+                    ExecuteOperation: Report "LH ACM Execute Operation";
+                begin
+                    CurrPage.SetSelectionFilter(Rec);
+                    ExecuteOperation.SetTableView(Rec);
+                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Restore Environment");
+                    ExecuteOperation.RunModal();
+                end;
+            }
         }
         area(Promoted)
         {
@@ -112,6 +176,23 @@ page 70803 "LH ACM Customer Environments"
                 Caption = 'Process';
 
                 actionref(RefreshApps_Promoted; RefreshApps)
+                {
+                }
+            }
+            group(Category_Operations)
+            {
+                Caption = 'Operations';
+
+                actionref(UpgradeEnvironments_Promoted; UpgradeEnvironments)
+                {
+                }
+                actionref(CopyEnvironments_Promoted; CopyEnvironments)
+                {
+                }
+                actionref(RestoreEnvironments_Promoted; RestoreEnvironments)
+                {
+                }
+                actionref(DeleteEnvironments_Promoted; DeleteEnvironments)
                 {
                 }
             }

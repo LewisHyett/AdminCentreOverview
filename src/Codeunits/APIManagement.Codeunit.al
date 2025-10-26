@@ -46,11 +46,19 @@ codeunit 70801 "LH ACM Admin Centre API"
     local procedure Get(Url: Text): Text;
     var
         HttpResponseMessage: Codeunit "Http Response Message";
-        ResponseText: Text;
     begin
         HttpResponseMessage := RestClient.Get(Url);
-        ResponseText := HttpResponseMessage.GetContent().AsText();
-        exit(ResponseText);
+        exit(HttpResponseMessage.GetContent().AsText());
+    end;
+
+    local procedure Post(Url: Text; RequestBody: JsonObject): Text
+    var
+        HttpContent: Codeunit "Http Content";
+        HttpResponseMessage: Codeunit "Http Response Message";
+    begin
+        HttpContent.Create(RequestBody);
+        HttpResponseMessage := RestClient.Post(Url, HttpContent);
+        exit(HttpResponseMessage.GetContent().AsText());
     end;
 
     procedure GetEnvironments(TenantId: Text): Text
@@ -79,6 +87,19 @@ codeunit 70801 "LH ACM Admin Centre API"
         exit(Get(GetBaseUrl() + '/admin/v2.26/applications/BusinessCentral/environments/' + EnvironmentName + '/settings/upgrade'));
     end;
 
+    procedure CopyEnvironment(TenantId: Text; SourceEnvironmentName: Text; RequestBody: JsonObject): Text
+    begin
+        Initialise(TenantId);
+        exit(Post(GetBaseUrl() + '/admin/v2.26/applications/BusinessCentral/environments/' + SourceEnvironmentName + '/copy', RequestBody));
+    end;
+
+    procedure GetEnvironmentOperation(TenantId: Text; EnvironmentName: Text; OperationId: Text): Text
+    begin
+        Initialise(TenantId);
+        exit(Get(GetBaseUrl() + '/admin/v2.25/applications/BusinessCentral/environments/' + EnvironmentName + '/operations/' + OperationId));
+    end;
+
+
     procedure GetInstalledApps(TenantId: Text; EnvironmentName: Text): Text
     begin
         Initialise(TenantId);
@@ -101,5 +122,23 @@ codeunit 70801 "LH ACM Admin Centre API"
     begin
         Initialise(CustomerEnvironment."Tenant ID");
         exit(Get(GetBaseUrl() + '/admin/v2.25/applications/BusinessCentral/environments/' + CustomerEnvironment."Environment Name" + '/apps/availableUpdates'));
+    end;
+
+    procedure UpdateApp(TenantId: Text; EnvironmentName: Text; AppId: Text; RequestBody: JsonObject): Text
+    begin
+        Initialise(TenantId);
+        exit(Post(GetBaseUrl() + '/admin/v2.25/applications/BusinessCentral/environments/' + EnvironmentName + '/apps/' + AppId + '/update', RequestBody));
+    end;
+
+    procedure UnInstallApp(TenantId: Text; EnvironmentName: Text; AppId: Text; RequestBody: JsonObject): Text
+    begin
+        Initialise(TenantId);
+        exit(Post(GetBaseUrl() + '/admin/v2.25/applications/BusinessCentral/environments/' + EnvironmentName + '/apps/' + AppId + '/uninstall', RequestBody));
+    end;
+
+    procedure GetAppOperation(TenantId: Text; EnvironmentName: Text; AppId: Text; OperationId: Text): Text
+    begin
+        Initialise(TenantId);
+        exit(Get(GetBaseUrl() + '/admin/v2.25/applications/BusinessCentral/environments/' + EnvironmentName + '/apps/' + AppId + '/operations/' + OperationId));
     end;
 }

@@ -1,0 +1,79 @@
+codeunit 70805 "LH ACM Ccl. App Update Op." implements "LH ACM Operation"
+{
+    procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject
+    var
+        RequestBody: JsonObject;
+    begin
+        // Target version (optional - if not provided, latest version will be installed)
+        if ActionLog.GetParameter('targetVersion') <> '' then
+            RequestBody.Add('targetVersion', ActionLog.GetParameter('targetVersion'));
+
+        // Use environment update window
+        RequestBody.Add('useEnvironmentUpdateWindow', ActionLog.GetParameter('useEnvironmentUpdateWindow') = 'Yes');
+
+        // Allow preview version
+        RequestBody.Add('allowPreviewVersion', ActionLog.GetParameter('allowPreviewVersion') = 'Yes');
+
+        // Install or update needed dependencies
+        RequestBody.Add('installOrUpdateNeededDependencies', ActionLog.GetParameter('installOrUpdateNeededDependencies') = 'Yes');
+
+        // Accept ISV EULA - REQUIRED
+        RequestBody.Add('acceptIsvEula', true);
+
+        // Language ID (optional)
+        if ActionLog.GetParameter('languageId') <> '' then
+            RequestBody.Add('languageId', ActionLog.GetParameter('languageId'));
+
+        exit(RequestBody);
+    end;
+
+    procedure Execute(var ActionLog: Record "LH ACM Action Log"): Boolean
+    var
+        AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
+        RequestBody: JsonObject;
+        Response: Text;
+        ResponseObj: JsonObject;
+    begin
+        ActionLog.Status := ActionLog.Status::"In Progress";
+        ActionLog.Modify();
+        Commit();
+
+        RequestBody := BuildRequestBody(ActionLog);
+        ActionLog.SetRequestBody(RequestBody);
+
+        // TODO: Implement InstallApp method in Admin Centre API
+        // POST /admin/v2.25/applications/BusinessCentral/environments/{environmentName}/apps/{appId}/install
+        ActionLog.Status := ActionLog.Status::Completed;
+        ActionLog."Completed Date Time" := CurrentDateTime;
+        ActionLog.Modify();
+        exit(true);
+
+        if Response <> '' then begin
+            if ResponseObj.ReadFrom(Response) then
+                ActionLog.SetResponse(ResponseObj);
+            ActionLog.Status := ActionLog.Status::Completed;
+            ActionLog."Completed Date Time" := CurrentDateTime;
+            ActionLog.Modify();
+            exit(true);
+        end;
+
+        ActionLog.Status := ActionLog.Status::Failed;
+        ActionLog."Error Message" := 'Failed to install app';
+        ActionLog.Modify();
+        exit(false);
+    end;
+
+    procedure Validate(var ActionLog: Record "LH ACM Action Log"): Boolean
+    begin
+        if ActionLog."App Id" = '' then
+            Error('App ID must be specified');
+
+        // Note: App doesn't need to exist in environment for install
+        exit(true);
+    end;
+
+    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
+    begin
+
+    end;
+}

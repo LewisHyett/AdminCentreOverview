@@ -1,0 +1,46 @@
+codeunit 70811 "LH ACM Restore Environment" implements "LH ACM Operation"
+{
+    procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject
+    var
+        RequestBody: JsonObject;
+    begin
+        RequestBody.Add('environmentType', ActionLog.GetParameter('environmentType'));
+        RequestBody.Add('environmentName', ActionLog.GetParameter('environmentName'));
+        RequestBody.Add('pointInTime', ActionLog.GetParameter('pointInTime'));
+        exit(RequestBody);
+    end;
+
+    procedure Execute(var ActionLog: Record "LH ACM Action Log"): Boolean
+    var
+        AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
+        DefaultOperation: Codeunit "LH ACM Default Operation";
+        RequestBody: JsonObject;
+        Response: Text;
+    begin
+        ActionLog.Status := ActionLog.Status::"In Progress";
+        ActionLog.Modify();
+        Commit();
+
+        RequestBody := BuildRequestBody(ActionLog);
+        ActionLog.SetRequestBody(RequestBody);
+        Response := AdminCentreAPI.RestoreEnvironment(ActionLog."Tenant ID", ActionLog."Environment Name", RequestBody);
+        exit(DefaultOperation.InitialiseOperation(Response, ActionLog, GetDefaultErrorMessage()));
+    end;
+
+    procedure Validate(var ActionLog: Record "LH ACM Action Log"): Boolean
+    begin
+        exit(true);
+    end;
+
+    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
+    var
+        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Scan";
+    begin
+        ActionLogOppScan.PollEnvironment(ActionLog);
+    end;
+
+    local procedure GetDefaultErrorMessage(): Text
+    begin
+        exit('Failed to restore environment');
+    end;
+}

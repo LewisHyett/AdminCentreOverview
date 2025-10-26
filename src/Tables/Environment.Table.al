@@ -127,4 +127,16 @@ table 70801 "LH ACM Customer Environment"
     begin
         exit(Rec.Status = 'Active');
     end;
+
+    procedure OpenEnvironment()
+    begin
+        Hyperlink('https://businesscentral.dynamics.com/' + "Tenant ID" + '/' + "Environment Name");
+    end;
+
+    procedure GetUsedStorageForEnvironment()
+    var
+        AdminGetUsedStorage: Codeunit "LH ACM Admin Get Used Storage";
+    begin
+        AdminGetUsedStorage.GetUsedStorageForEnvironment(Rec);
+    end;
 }

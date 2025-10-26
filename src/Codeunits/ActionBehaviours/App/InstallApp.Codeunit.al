@@ -29,10 +29,9 @@ codeunit 70821 "LH ACM Install App Operation" implements "LH ACM Operation"
 
     procedure Execute(var ActionLog: Record "LH ACM Action Log"): Boolean
     var
-        AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
         RequestBody: JsonObject;
-        Response: Text;
         ResponseObj: JsonObject;
+        Response: Text;
     begin
         ActionLog.Status := ActionLog.Status::"In Progress";
         ActionLog.Modify();
@@ -74,6 +73,5 @@ codeunit 70821 "LH ACM Install App Operation" implements "LH ACM Operation"
 
     procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
     begin
-
     end;
 }

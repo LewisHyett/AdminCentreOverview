@@ -19,13 +19,13 @@ codeunit 70802 "LH ACM Apps"
         EnvironmentApps: Record "LH ACM Environment App";
     begin
         EnvironmentApps.SetRange("Tenant ID", CustomerTenant."Tenant ID");
+        EnvironmentApps.SetRange("Environment Type", CustomerEnvironment."Environment Type");
         EnvironmentApps.SetRange("Environment Name", CustomerEnvironment."Environment Name");
         EnvironmentApps.DeleteAll(true);
     end;
 
     local procedure ProcessResponse(CustomerTenant: Record "LH ACM Customer Tenant"; CustomerEnvironment: Record "LH ACM Customer Environment"; Response: Text)
     var
-        JsonArray: JsonArray;
         JsonToken: JsonToken;
     begin
         if Response = '' then
@@ -56,6 +56,7 @@ codeunit 70802 "LH ACM Apps"
     begin
         EnvironmentApps.Init();
         EnvironmentApps."Tenant ID" := CustomerEnvironment."Tenant ID";
+        EnvironmentApps."Environment Type" := CustomerEnvironment."Environment Type";
         EnvironmentApps."Environment Name" := CustomerEnvironment."Environment Name";
         EnvironmentApps."App ID" := App.GetText('id');
         EnvironmentApps."App Name" := App.GetText('name');
@@ -96,6 +97,7 @@ codeunit 70802 "LH ACM Apps"
 
             AppUpdate.Reset();
             AppUpdate.SetRange("Tenant ID", CustomerEnvironment."Tenant ID");
+            AppUpdate.SetRange("Environment Type", CustomerEnvironment."Environment Type");
             AppUpdate.SetRange("Environment Name", CustomerEnvironment."Environment Name");
             AppUpdate.SetRange("App ID", App.AsObject().GetText('appId'));
             if AppUpdate.FindFirst() then
@@ -103,6 +105,7 @@ codeunit 70802 "LH ACM Apps"
 
             AppUpdate.Init();
             AppUpdate."Tenant ID" := CustomerEnvironment."Tenant ID";
+            AppUpdate."Environment Type" := CustomerEnvironment."Environment Type";
             AppUpdate."Environment Name" := CustomerEnvironment."Environment Name";
             AppUpdate."App ID" := App.AsObject().GetText('appId');
             AppUpdate."App Version" := App.AsObject().GetText('version');
@@ -111,7 +114,4 @@ codeunit 70802 "LH ACM Apps"
             AppUpdate.Insert();
         end;
     end;
-
-
-
 }

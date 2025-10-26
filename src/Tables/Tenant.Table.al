@@ -62,6 +62,10 @@ table 70800 "LH ACM Customer Tenant"
         field(12; "Additional (Storage GB)"; Decimal)
         {
         }
+        field(13; "Is Over Capacity"; Boolean)
+        {
+            ToolTip = 'Indicates whether the used storage capacity exceeds the total capacity allowed for this tenant.';
+        }
     }
 
     keys
@@ -80,16 +84,30 @@ table 70800 "LH ACM Customer Tenant"
     end;
 
     procedure GetUsedStorageForEnvironments()
-    var
-        Notification: Notification;
-        SessionId: Integer;
     begin
         if GuiAllowed then begin
-            Notification.Message('Retrieving storage data in the background...');
-            Notification.Scope := NotificationScope::LocalScope;
-            Notification.Send();
-            StartSession(SessionId, Codeunit::"LH ACM Admin Get Used Storage", CompanyName(), Rec);
+            if TaskScheduler.CanCreateTask() then
+                TaskScheduler.CreateTask(
+                    Codeunit::"LH ACM Admin Get Used Storage",
+                    0,
+                    true,
+                    CompanyName,
+                    CurrentDateTime(),
+                    Rec.RecordId)
+            else
+                Codeunit.Run(Codeunit::"LH ACM Admin Get Used Storage", Rec);
         end else
             Codeunit.Run(Codeunit::"LH ACM Admin Get Used Storage", Rec);
+    end;
+
+    procedure OpenAdminCentre()
+    begin
+        Hyperlink('https://businesscentral.dynamics.com/' + "Tenant ID" + '/admin');
+    end;
+
+    procedure SetIsOverCapacity()
+    begin
+        CalcFields("Used Capacity (GB)");
+        "Is Over Capacity" := "Used Capacity (GB)" > "Total Capacity Allowed (GB)";
     end;
 }

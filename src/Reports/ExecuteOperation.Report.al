@@ -1,9 +1,9 @@
 report 70800 "LH ACM Execute Operation"
 {
-    UsageCategory = Tasks;
     ApplicationArea = All;
-    ProcessingOnly = true;
     Caption = 'Execute Operation';
+    ProcessingOnly = true;
+    UsageCategory = Tasks;
 
     dataset
     {
@@ -63,8 +63,8 @@ report 70800 "LH ACM Execute Operation"
                     Caption = 'Operation';
                     field(OperationType; OperationType)
                     {
-                        Caption = 'Operation Type';
                         ApplicationArea = All;
+                        Caption = 'Operation Type';
                         Editable = AllowOperationTypeChange;
 
                         trigger OnValidate()
@@ -81,29 +81,29 @@ report 70800 "LH ACM Execute Operation"
 
                     field(InstallTargetVersion; TargetVersion)
                     {
-                        Caption = 'Target Version';
                         ApplicationArea = All;
+                        Caption = 'Target Version';
                         ToolTip = 'Specify version to install or leave blank for latest';
                     }
                     field(InstallUseUpdateWindow; UseEnvironmentUpdateWindow)
                     {
-                        Caption = 'Use Environment Update Window';
                         ApplicationArea = All;
+                        Caption = 'Use Environment Update Window';
                     }
                     field(AllowPreviewVersion; AllowPreviewVersion)
                     {
-                        Caption = 'Allow Preview Version';
                         ApplicationArea = All;
+                        Caption = 'Allow Preview Version';
                     }
                     field(InstallDependencies; InstallOrUpdateDependencies)
                     {
-                        Caption = 'Install/Update Dependencies';
                         ApplicationArea = All;
+                        Caption = 'Install/Update Dependencies';
                     }
                     field(LanguageId; LanguageId)
                     {
-                        Caption = 'Language ID (e.g., en-US)';
                         ApplicationArea = All;
+                        Caption = 'Language ID (e.g., en-US)';
                     }
                 }
 
@@ -114,18 +114,18 @@ report 70800 "LH ACM Execute Operation"
 
                     field(UninstallUseUpdateWindow; UseEnvironmentUpdateWindow)
                     {
-                        Caption = 'Use Environment Update Window';
                         ApplicationArea = All;
+                        Caption = 'Use Environment Update Window';
                     }
                     field(UninstallDependents; UninstallDependents)
                     {
-                        Caption = 'Uninstall Dependents';
                         ApplicationArea = All;
+                        Caption = 'Uninstall Dependents';
                     }
                     field(DeleteData; DeleteData)
                     {
-                        Caption = 'Delete Data';
                         ApplicationArea = All;
+                        Caption = 'Delete Data';
                         ToolTip = 'WARNING: This will permanently delete all data for this app';
                     }
                 }
@@ -137,25 +137,25 @@ report 70800 "LH ACM Execute Operation"
 
                     field(UpdateTargetVersion; TargetVersion)
                     {
-                        Caption = 'Target Version';
                         ApplicationArea = All;
-                        ToolTip = 'Specify version to update to. Leave blank to update to latest';
+                        Caption = 'Target Version';
                         InstructionalText = 'Leave blank to update to latest available version.';
+                        ToolTip = 'Specify version to update to. Leave blank to update to latest';
                     }
                     field(UpdateUseUpdateWindow; UseEnvironmentUpdateWindow)
                     {
-                        Caption = 'Use Environment Update Window';
                         ApplicationArea = All;
+                        Caption = 'Use Environment Update Window';
                     }
                     field(UpdateAllowPreview; AllowPreviewVersion)
                     {
-                        Caption = 'Allow Preview Version';
                         ApplicationArea = All;
+                        Caption = 'Allow Preview Version';
                     }
                     field(UpdateDependencies; InstallOrUpdateDependencies)
                     {
-                        Caption = 'Install/Update Dependencies';
                         ApplicationArea = All;
+                        Caption = 'Install/Update Dependencies';
                     }
                 }
 
@@ -166,13 +166,13 @@ report 70800 "LH ACM Execute Operation"
 
                     field(TargetEnvironmentName; TargetEnvironmentName)
                     {
-                        Caption = 'Target Environment Name';
                         ApplicationArea = All;
+                        Caption = 'Target Environment Name';
                     }
                     field(EnvironmentType; EnvironmentType)
                     {
-                        Caption = 'Environment Type';
                         ApplicationArea = All;
+                        Caption = 'Environment Type';
                     }
                 }
 
@@ -183,13 +183,13 @@ report 70800 "LH ACM Execute Operation"
 
                     field(ScheduledDateTime; ScheduledDateTime)
                     {
-                        Caption = 'Scheduled Date Time';
                         ApplicationArea = All;
+                        Caption = 'Scheduled Date Time';
                     }
                     field(IgnoreUpgradeWindow; IgnoreUpgradeWindow)
                     {
-                        Caption = 'Ignore Upgrade Window';
                         ApplicationArea = All;
+                        Caption = 'Ignore Upgrade Window';
                     }
                 }
 
@@ -197,12 +197,27 @@ report 70800 "LH ACM Execute Operation"
                 {
                     Caption = 'Restore Environment Options';
                     Visible = OperationType = OperationType::"Restore Environment";
-
+                    field(RestoreEnvironmentName; TargetEnvironmentName)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Target Environment Name';
+                    }
+                    field(RestoreEnvironmentType; EnvironmentType)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Environment Type';
+                    }
                     field(RestorePointDateTime; RestorePointDateTime)
                     {
-                        Caption = 'Restore Point Date Time';
                         ApplicationArea = All;
+                        Caption = 'Restore Point Date Time';
                         ToolTip = 'Specify the restore point or leave blank for latest available';
+                        trigger OnAssistEdit()
+                        var
+                            JobQueueEntry: Record "Job Queue Entry";
+                        begin
+                            RestorePointDateTime := LookupDateTime(RestorePointDateTime);
+                        end;
                     }
                 }
 
@@ -225,8 +240,8 @@ report 70800 "LH ACM Execute Operation"
 
                     field(ExecuteImmediately; ExecuteImmediately)
                     {
-                        Caption = 'Execute Immediately';
                         ApplicationArea = All;
+                        Caption = 'Execute Immediately';
                         ToolTip = 'Execute the operations immediately, or just create action log entries';
                     }
                 }
@@ -244,6 +259,34 @@ report 70800 "LH ACM Execute Operation"
         AllowPreviewVersion := false;
         InstallOrUpdateDependencies := true;
     end;
+
+    var
+        AllowOperationTypeChange: Boolean;
+        AllowPreviewVersion: Boolean;
+        CopyEnvParams: Boolean;
+        DeleteData: Boolean;
+        DeleteEnvParams: Boolean;
+        ExecuteImmediately: Boolean;
+        IgnoreUpdateWindow: Boolean;
+        IgnoreUpgradeWindow: Boolean;
+        InstallAppParams: Boolean;
+        InstallOrUpdateDependencies: Boolean;
+        RestoreEnvParams: Boolean;
+        UninstallAppParams: Boolean;
+        UninstallDependents: Boolean;
+        UpgradeAppParams: Boolean;
+        UpgradeEnvParams: Boolean;
+        UseEnvironmentUpdateWindow: Boolean;
+        RestorePointDateTime: DateTime;
+        RestorePointHour: Integer;
+        RestorePointMinute: Integer;
+        ScheduledDateTime: DateTime;
+        OperationType: Enum "LH ACM Operation";
+        ConfirmDeleteLbl: Label 'WARNING: This will permanently delete the selected environments!';
+        EnvironmentType: Option Sandbox,Production;
+        LanguageId: Text[20];
+        TargetVersion: Text[50];
+        TargetEnvironmentName: Text[100];
 
     local procedure UpdateRequestPageVisibility()
     begin
@@ -316,6 +359,7 @@ report 70800 "LH ACM Execute Operation"
     begin
         ActionLog.Init();
         ActionLog."Tenant ID" := CustomerEnvironment."Tenant ID";
+        ActionLog."Environment Type" := CustomerEnvironment."Environment Type";
         ActionLog."Environment Name" := CustomerEnvironment."Environment Name";
         ActionLog.Operation := OperationType;
         ActionLog."Created Date Time" := CurrentDateTime;
@@ -340,8 +384,11 @@ report 70800 "LH ACM Execute Operation"
                 end;
             OperationType::"Restore Environment":
                 begin
-                    if RestorePointDateTime <> 0DT then
-                        ActionLog.SetParameter('restorePointDateTime', Format(RestorePointDateTime, 0, 9));
+                    if RestorePointDateTime = 0DT then
+                        Error('Restore Point Date Time is required for restoring an environment');
+                    ActionLog.SetParameter('environmentType', Format(EnvironmentType));
+                    ActionLog.SetParameter('environmentName', TargetEnvironmentName);
+                    ActionLog.SetParameter('pointInTime', Format(RestorePointDateTime, 0, 9));
                 end;
             OperationType::"Reschedule Update":
                 begin
@@ -363,30 +410,15 @@ report 70800 "LH ACM Execute Operation"
         AllowOperationTypeChange := false;
     end;
 
+    local procedure LookupDateTime(InitDateTime: DateTime): DateTime
     var
-        OperationType: Enum "LH ACM Operation";
-        TargetVersion: Text[50];
-        IgnoreUpdateWindow: Boolean;
-        TargetEnvironmentName: Text[100];
-        EnvironmentType: Option Sandbox,Production;
-        ScheduledDateTime: DateTime;
-        IgnoreUpgradeWindow: Boolean;
-        RestorePointDateTime: DateTime;
-        ExecuteImmediately: Boolean;
-        UpgradeAppParams: Boolean;
-        CopyEnvParams: Boolean;
-        UpgradeEnvParams: Boolean;
-        RestoreEnvParams: Boolean;
-        DeleteEnvParams: Boolean;
-        InstallAppParams: Boolean;
-        UninstallAppParams: Boolean;
-        UpdateAppParams: Boolean;
-        AllowOperationTypeChange: Boolean;
-        UseEnvironmentUpdateWindow: Boolean;
-        AllowPreviewVersion: Boolean;
-        InstallOrUpdateDependencies: Boolean;
-        LanguageId: Text[20];
-        UninstallDependents: Boolean;
-        DeleteData: Boolean;
-        ConfirmDeleteLbl: Label 'WARNING: This will permanently delete the selected environments!';
+        DateTimeDialog: Page "Date-Time Dialog";
+        NewDateTime: DateTime;
+    begin
+        NewDateTime := InitDateTime;
+        DateTimeDialog.SetDateTime(RoundDateTime(InitDateTime, 1000));
+        if DateTimeDialog.RunModal() = ACTION::OK then
+            NewDateTime := DateTimeDialog.GetDateTime();
+        exit(NewDateTime);
+    end;
 }

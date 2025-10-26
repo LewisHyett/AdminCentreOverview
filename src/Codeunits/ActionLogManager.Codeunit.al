@@ -26,11 +26,13 @@ codeunit 70815 "LH ACM Action Log Manager"
 
     local procedure GetOperation(OperationType: Enum "LH ACM Operation"): Interface "LH ACM Operation"
     var
-        UpgradeAppOp: Codeunit "LH ACM Update App Operation";
+        CopyEnvironment: Codeunit "LH ACM Copy Environment";
         InstallAppOp: Codeunit "LH ACM Install App Operation";
         UninstallAppOp: Codeunit "LH ACM Uninstall App Operation";
-        UpdateAppOp: Codeunit "LH ACM Update App Operation";
-        CopyEnvironment: Codeunit "LH ACM Copy Environment";
+        UpgradeAppOp: Codeunit "LH ACM Update App Operation";
+        RestoreEnvironment: Codeunit "LH ACM Restore Environment";
+        UpgradeEnvironment: Codeunit "LH ACM Upgrade Environment";
+        DeleteEnvironment: Codeunit "LH ACM Delete Environment";
     begin
         case OperationType of
             OperationType::"Update App":
@@ -41,6 +43,13 @@ codeunit 70815 "LH ACM Action Log Manager"
                 exit(UninstallAppOp);
             OperationType::"Copy Environment":
                 exit(CopyEnvironment);
+            OperationType::"Restore Environment":
+                exit(RestoreEnvironment);
+            OperationType::"Upgrade Environment":
+                exit(UpgradeEnvironment);
+            OperationType::"Delete Environment":
+                exit(DeleteEnvironment);
+
             else
                 Error('Operation type %1 is not implemented', OperationType);
         end;

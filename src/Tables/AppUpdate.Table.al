@@ -9,20 +9,23 @@ table 70807 "LH ACM App Update"
         {
             TableRelation = "LH ACM Customer Tenant"."Tenant ID";
         }
-        field(2; "Environment Name"; Text[100])
-        {
-            TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant ID"));
-        }
-        field(3; "App ID"; Text[50])
+        field(2; "Environment Type"; Text[20])
         {
         }
-        field(4; "App Name"; Text[100])
+        field(3; "Environment Name"; Text[100])
+        {
+            TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant ID"), "Environment Type" = field("Environment Type"));
+        }
+        field(4; "App ID"; Text[50])
         {
         }
-        field(5; "App Version"; Text[20])
+        field(5; "App Name"; Text[100])
         {
         }
-        field(6; "App Publisher"; Text[20])
+        field(6; "App Version"; Text[20])
+        {
+        }
+        field(7; "App Publisher"; Text[20])
         {
         }
     }
@@ -34,33 +37,4 @@ table 70807 "LH ACM App Update"
             Clustered = true;
         }
     }
-
-    fieldgroups
-    {
-        // Add changes to field groups here
-    }
-
-    var
-        myInt: Integer;
-
-    trigger OnInsert()
-    begin
-
-    end;
-
-    trigger OnModify()
-    begin
-
-    end;
-
-    trigger OnDelete()
-    begin
-
-    end;
-
-    trigger OnRename()
-    begin
-
-    end;
-
 }

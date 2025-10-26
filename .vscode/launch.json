@@ -9,7 +9,7 @@
             "server": "http://tesip",
             "serverInstance": "BC",
             "authentication": "UserPassword",
-            "startupObjectId": 22,
+            "startupObjectId": 70800,
             "breakOnError": "All",
             "breakOnRecordWrite": "None",
             "launchBrowser": true,

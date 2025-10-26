@@ -5,8 +5,23 @@ codeunit 70800 "LH ACM Get Environment"
 
     procedure GetEnvironments(var CustomerTenant: Record "LH ACM Customer Tenant")
     begin
-        ClearCustomerEnvironments(CustomerTenant);
+        ClearCustomerEnvironments(CustomerTenant."Tenant ID");
         ProcessReponse(CustomerTenant, AdminCentreAPI.GetEnvironments(CustomerTenant."Tenant ID"));
+        Commit();
+
+        CustomerTenant.GetUsedStorageForEnvironments();
+    end;
+
+    procedure GetEnvironment(var CustomerEnvironment: Record "LH ACM Customer Environment")
+    var
+        CustomerTenant: Record "LH ACM Customer Tenant";
+        EnvironmentName: Text;
+    begin
+        EnvironmentName := CustomerEnvironment."Environment Name";
+        CustomerTenant.Get(CustomerEnvironment."Tenant ID");
+
+        ClearCustomerEnvironment(CustomerEnvironment."Tenant ID", CustomerEnvironment."Environment Name");
+        ProcessReponse(CustomerTenant, AdminCentreAPI.GetEnvironment(CustomerTenant."Tenant ID", EnvironmentName));
         Commit();
 
         CustomerTenant.GetUsedStorageForEnvironments();
@@ -22,12 +37,13 @@ codeunit 70800 "LH ACM Get Environment"
             exit;
 
         JsonToken.ReadFrom(Response);
-        if not JsonToken.SelectToken('value', JsonToken) then
-            exit;
+        if JsonToken.SelectToken('value', JsonToken) then begin
+            JsonArray := JsonToken.AsArray();
+            foreach Environment in JsonArray do
+                ProcessEnvironment(CustomerTenant, Environment.AsObject());
+        end else
+            ProcessEnvironment(CustomerTenant, JsonToken.AsObject());
 
-        JsonArray := JsonToken.AsArray();
-        foreach Environment in JsonArray do
-            ProcessEnvironment(CustomerTenant, Environment.AsObject());
     end;
 
     local procedure ProcessEnvironment(CustomerTenant: Record "LH ACM Customer Tenant"; EnvironmentObject: JsonObject)
@@ -55,11 +71,20 @@ codeunit 70800 "LH ACM Get Environment"
         GetRelatedValues(CustomerTenant, CustomerEnvironment);
     end;
 
-    local procedure ClearCustomerEnvironments(var CustomerTenant: Record "LH ACM Customer Tenant")
+    local procedure ClearCustomerEnvironments(TenantId: Text)
     var
         CustomerEnvironment: Record "LH ACM Customer Environment";
     begin
-        CustomerEnvironment.SetRange("Tenant ID", CustomerTenant."Tenant ID");
+        ClearCustomerEnvironment(TenantId, '');
+    end;
+
+    local procedure ClearCustomerEnvironment(TenantId: Text; EnvironmentName: Text)
+    var
+        CustomerEnvironment: Record "LH ACM Customer Environment";
+    begin
+        CustomerEnvironment.SetRange("Tenant ID", TenantId);
+        if EnvironmentName <> '' then
+            CustomerEnvironment.SetRange("Environment Name", EnvironmentName);
         CustomerEnvironment.DeleteAll(true);
     end;
 

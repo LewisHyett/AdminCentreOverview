@@ -63,6 +63,9 @@ page 70801 "LH ACM Customer Tenant Card"
                     {
                         StyleExpr = UsedCapacityStyle;
                     }
+                    field("Is Over Capacity"; Rec."Is Over Capacity")
+                    {
+                    }
                 }
             }
         }
@@ -104,6 +107,15 @@ page 70801 "LH ACM Customer Tenant Card"
                 RunObject = page "LH ACM Customer Environments";
                 RunPageLink = "Tenant ID" = field("Tenant ID");
             }
+            action(OpenAdminCentre)
+            {
+                Caption = 'Open Admin Centre';
+                Image = LinkWeb;
+                trigger OnAction()
+                begin
+                    Rec.OpenAdminCentre();
+                end;
+            }
         }
         area(Promoted)
         {
@@ -122,6 +134,9 @@ page 70801 "LH ACM Customer Tenant Card"
                 Caption = 'Navigation';
 
                 actionref(ViewEnvironments_Promoted; ViewEnvironments)
+                {
+                }
+                actionref(OpenAdminCentre_Promoted; OpenAdminCentre)
                 {
                 }
             }

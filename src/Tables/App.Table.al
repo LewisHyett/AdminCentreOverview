@@ -11,9 +11,12 @@ table 70803 "LH ACM Environment App"
         {
             TableRelation = "LH ACM Customer Tenant"."Tenant ID";
         }
+        field(3; "Environment Type"; Text[20])
+        {
+        }
         field(2; "Environment Name"; Text[100])
         {
-            TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant ID"));
+            TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant ID"), "Environment Type" = field("Environment Type"));
         }
         field(4; "App ID"; Text[50])
         {
@@ -50,9 +53,9 @@ table 70803 "LH ACM Environment App"
         }
         field(10; "Available Update Version"; Text[20])
         {
+            CalcFormula = lookup("LH ACM App Update"."App Version" where("Tenant ID" = field("Tenant ID"), "Environment Name" = field("Environment Name"), "App ID" = field("App ID")));
             Editable = false;
             FieldClass = FlowField;
-            CalcFormula = Lookup("LH ACM App Update"."App Version" where("Tenant ID" = field("Tenant ID"), "Environment Name" = field("Environment Name"), "App ID" = field("App ID")));
         }
     }
 

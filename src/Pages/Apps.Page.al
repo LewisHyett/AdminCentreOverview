@@ -2,6 +2,7 @@ page 70804 "LH ACM Environment App"
 {
     ApplicationArea = All;
     Caption = 'Environment Apps';
+    DataCaptionFields = "Tenant ID", "Environment Name";
     DeleteAllowed = false;
     InsertAllowed = false;
     ModifyAllowed = false;
@@ -9,7 +10,6 @@ page 70804 "LH ACM Environment App"
     SourceTable = "LH ACM Environment App";
     SourceTableView = sorting("Tenant ID", "App Publisher", "App Name");
     UsageCategory = Administration;
-    DataCaptionFields = "Tenant ID", "Environment Name";
 
     layout
     {
@@ -18,6 +18,9 @@ page 70804 "LH ACM Environment App"
             repeater(GroupName)
             {
                 field("Customer Tenant"; Rec."Tenant ID")
+                {
+                }
+                field("Environment Type"; Rec."Environment Type")
                 {
                 }
                 field("Environment Name"; Rec."Environment Name")
@@ -55,7 +58,6 @@ page 70804 "LH ACM Environment App"
             action(RefreshApps)
             {
                 Caption = 'Refresh Apps';
-                ApplicationArea = All;
                 Image = Refresh;
                 ToolTip = 'Refresh apps from environment';
 
@@ -64,11 +66,14 @@ page 70804 "LH ACM Environment App"
                     CustomerEnvironment: Record "LH ACM Customer Environment";
                     TempCustomerEnvironment: Record "LH ACM Customer Environment" temporary;
                     EnvironmentApp: Record "LH ACM Environment App";
+                    Window: Dialog;
                 begin
+                    Window.Open('Refreshing Apps...');
                     CurrPage.SetSelectionFilter(EnvironmentApp);
                     if EnvironmentApp.FindSet() then
                         repeat
                             CustomerEnvironment.SetRange("Tenant ID", EnvironmentApp."Tenant ID");
+                            CustomerEnvironment.SetRange("Environment Type", EnvironmentApp."Environment Type");
                             CustomerEnvironment.SetRange("Environment Name", EnvironmentApp."Environment Name");
                             if CustomerEnvironment.FindFirst() then begin
                                 TempCustomerEnvironment := CustomerEnvironment;
@@ -76,26 +81,25 @@ page 70804 "LH ACM Environment App"
                             end;
                         until EnvironmentApp.Next() = 0;
 
-
                     if TempCustomerEnvironment.FindSet() then
                         repeat
                             TempCustomerEnvironment.GetInstalledApps();
                         until TempCustomerEnvironment.Next() = 0;
 
+                    Window.Close();
                     CurrPage.Update(false);
                 end;
             }
             action(UpgradeSelectedApps)
             {
                 Caption = 'Upgrade Apps';
-                ApplicationArea = All;
                 Image = UpdateXML;
                 ToolTip = 'Upgrade selected apps';
 
                 trigger OnAction()
                 var
-                    ExecuteOperation: Report "LH ACM Execute Operation";
                     EnvironmentApp: Record "LH ACM Environment App";
+                    ExecuteOperation: Report "LH ACM Execute Operation";
                 begin
                     CurrPage.SetSelectionFilter(EnvironmentApp);
                     EnvironmentApp.SetFilter("Available Update Version", '<>%1', '');
@@ -107,7 +111,6 @@ page 70804 "LH ACM Environment App"
             action(InstallSelectedApps)
             {
                 Caption = 'Install Apps';
-                ApplicationArea = All;
                 Image = AddAction;
                 ToolTip = 'Install selected apps';
                 Visible = false;
@@ -125,7 +128,6 @@ page 70804 "LH ACM Environment App"
             action(UninstallSelectedApps)
             {
                 Caption = 'Uninstall Apps';
-                ApplicationArea = All;
                 Image = Delete;
                 ToolTip = 'Uninstall selected apps';
 
@@ -147,8 +149,8 @@ page 70804 "LH ACM Environment App"
                 Caption = 'Action Log';
                 Image = View;
                 RunObject = page "LH ACM Action Log";
-                RunPageMode = View;
                 RunPageLink = "Tenant ID" = field("Tenant ID"), "Environment Name" = field("Environment Name"), "App Id" = field("App ID");
+                RunPageMode = View;
             }
         }
         area(Promoted)
@@ -167,7 +169,6 @@ page 70804 "LH ACM Environment App"
                 actionref(UninstallSelectedApps_Promoted; UninstallSelectedApps)
                 {
                 }
-
             }
             group(Category_Category4)
             {

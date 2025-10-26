@@ -34,7 +34,7 @@ table 70805 "LH ACM Action Log"
         {
             Caption = 'Request Body';
         }
-        field(11; "Response"; Blob)
+        field(11; Response; Blob)
         {
             Caption = 'Response';
         }
@@ -42,7 +42,7 @@ table 70805 "LH ACM Action Log"
         {
             Caption = 'Parameters';
         }
-        field(13; "Error Message"; Text[2048])
+        field(13; "Error Message"; Text[300])
         {
             Caption = 'Error Message';
         }
@@ -64,11 +64,12 @@ table 70805 "LH ACM Action Log"
         }
         field(18; "App Name"; Text[50])
         {
-            DataClassification = ToBeClassified;
         }
         field(19; "Operation Status"; Enum "LH ACM Operation Status")
         {
-            DataClassification = ToBeClassified;
+        }
+        field(20; "Environment Type"; Text[20])
+        {
         }
     }
 
@@ -110,8 +111,8 @@ table 70805 "LH ACM Action Log"
 
     local procedure GetParameters(): JsonObject
     var
-        Parameters: JsonObject;
         InStream: InStream;
+        Parameters: JsonObject;
         ParametersText: Text;
     begin
         Rec.CalcFields(Parameters);
@@ -137,8 +138,8 @@ table 70805 "LH ACM Action Log"
 
     procedure GetRequestBody(): JsonObject
     var
-        RequestBody: JsonObject;
         InStream: InStream;
+        RequestBody: JsonObject;
         RequestBodyText: Text;
     begin
         if not Rec."Request Body".HasValue then
@@ -161,8 +162,8 @@ table 70805 "LH ACM Action Log"
 
     procedure GetResponse(): JsonObject
     var
-        Response: JsonObject;
         InStream: InStream;
+        Response: JsonObject;
         ResponseText: Text;
     begin
         if not Rec.Response.HasValue then
@@ -178,5 +179,10 @@ table 70805 "LH ACM Action Log"
     procedure GetImplementation() Result: Interface "LH ACM Operation"
     begin
         Result := Operation;
+    end;
+
+    procedure PollOperation()
+    begin
+        Rec.GetImplementation().PollOperation(Rec);
     end;
 }

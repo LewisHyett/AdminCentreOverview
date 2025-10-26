@@ -61,12 +61,28 @@ codeunit 70801 "LH ACM Admin Centre API"
         exit(HttpResponseMessage.GetContent().AsText());
     end;
 
+    local procedure Delete(Url: Text): Text
+    var
+        HttpResponseMessage: Codeunit "Http Response Message";
+    begin
+        HttpResponseMessage := RestClient.Delete(Url);
+        exit(HttpResponseMessage.GetContent().AsText());
+    end;
+
     procedure GetEnvironments(TenantId: Text): Text
     var
         EnvironmentsUrl: Label 'admin/v2.26/applications/BusinessCentral/environments';
     begin
         Initialise(TenantId);
         exit(Get(GetBaseUrl() + EnvironmentsUrl));
+    end;
+
+    procedure GetEnvironment(TenantId: Text; EnvironmentName: Text): Text
+    var
+        EnvironmentUrl: Label 'admin/v2.26/applications/BusinessCentral/environments/%1';
+    begin
+        Initialise(TenantId);
+        exit(Get(GetBaseUrl() + StrSubstNo(EnvironmentUrl, EnvironmentName)));
     end;
 
     procedure GetUsedStorageForEnvironment(TenantId: Text; EnvironmentName: Text): Text
@@ -93,12 +109,23 @@ codeunit 70801 "LH ACM Admin Centre API"
         exit(Post(GetBaseUrl() + '/admin/v2.26/applications/BusinessCentral/environments/' + SourceEnvironmentName + '/copy', RequestBody));
     end;
 
+    procedure DeleteEnvironment(TenantId: Text; EnvironmentName: Text): Text
+    begin
+        Initialise(TenantId);
+        exit(Delete(GetBaseUrl() + '/admin/v2.26/applications/BusinessCentral/environments/' + EnvironmentName));
+    end;
+
+    procedure RestoreEnvironment(TenantId: Text; SourceEnvironmentName: Text; RequestBody: JsonObject): Text
+    begin
+        Initialise(TenantId);
+        exit(Post(GetBaseUrl() + '/admin/v2.26/applications/BusinessCentral/environments/' + SourceEnvironmentName + '/restore', RequestBody));
+    end;
+
     procedure GetEnvironmentOperation(TenantId: Text; EnvironmentName: Text; OperationId: Text): Text
     begin
         Initialise(TenantId);
         exit(Get(GetBaseUrl() + '/admin/v2.25/applications/BusinessCentral/environments/' + EnvironmentName + '/operations/' + OperationId));
     end;
-
 
     procedure GetInstalledApps(TenantId: Text; EnvironmentName: Text): Text
     begin

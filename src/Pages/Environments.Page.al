@@ -18,7 +18,6 @@ page 70803 "LH ACM Customer Environments"
                 FreezeColumn = "Environment Name";
                 field("Customer Name"; Rec."Customer Name")
                 {
-
                 }
                 field("Tenant Id"; Rec."Tenant ID")
                 {
@@ -88,10 +87,28 @@ page 70803 "LH ACM Customer Environments"
     {
         area(Processing)
         {
+            action(RefreshEnvironments)
+            {
+                Caption = 'Refresh Environments';
+                Image = Database;
+                trigger OnAction()
+                var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
+                    GetEnvironment: Codeunit "LH ACM Get Environment";
+                begin
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    if CustomerEnvironment.FindSet() then
+                        repeat
+                            GetEnvironment.GetEnvironment(CustomerEnvironment);
+                        until CustomerEnvironment.Next() = 0;
+
+                    CurrPage.Update(false);
+                end;
+            }
             action(RefreshApps)
             {
                 Caption = 'Refresh Installed Apps';
-                Image = Refresh;
+                Image = CodesList;
                 Scope = Repeater;
                 trigger OnAction()
                 var
@@ -102,6 +119,7 @@ page 70803 "LH ACM Customer Environments"
                         repeat
                             CustomerEnvironment.GetInstalledApps();
                         until CustomerEnvironment.Next() = 0;
+                    CurrPage.Update(false);
                 end;
             }
             action(UpgradeEnvironments)
@@ -112,12 +130,14 @@ page 70803 "LH ACM Customer Environments"
 
                 trigger OnAction()
                 var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
                     ExecuteOperation: Report "LH ACM Execute Operation";
                 begin
-                    CurrPage.SetSelectionFilter(Rec);
-                    ExecuteOperation.SetTableView(Rec);
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    ExecuteOperation.SetTableView(CustomerEnvironment);
                     ExecuteOperation.SetOperationType("LH ACM Operation"::"Upgrade Environment");
                     ExecuteOperation.RunModal();
+                    CurrPage.Update(false);
                 end;
             }
             action(CopyEnvironments)
@@ -129,9 +149,10 @@ page 70803 "LH ACM Customer Environments"
                 trigger OnAction()
                 var
                     ExecuteOperation: Report "LH ACM Execute Operation";
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
                 begin
-                    CurrPage.SetSelectionFilter(Rec);
-                    ExecuteOperation.SetTableView(Rec);
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    ExecuteOperation.SetTableView(CustomerEnvironment);
                     ExecuteOperation.SetOperationType("LH ACM Operation"::"Copy Environment");
                     ExecuteOperation.RunModal();
                 end;
@@ -145,11 +166,13 @@ page 70803 "LH ACM Customer Environments"
                 trigger OnAction()
                 var
                     ExecuteOperation: Report "LH ACM Execute Operation";
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
                 begin
-                    CurrPage.SetSelectionFilter(Rec);
-                    ExecuteOperation.SetTableView(Rec);
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    ExecuteOperation.SetTableView(CustomerEnvironment);
                     ExecuteOperation.SetOperationType("LH ACM Operation"::"Delete Environment");
                     ExecuteOperation.RunModal();
+                    CurrPage.Update(false);
                 end;
             }
             action(RestoreEnvironments)
@@ -160,13 +183,48 @@ page 70803 "LH ACM Customer Environments"
 
                 trigger OnAction()
                 var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
                     ExecuteOperation: Report "LH ACM Execute Operation";
                 begin
-                    CurrPage.SetSelectionFilter(Rec);
-                    ExecuteOperation.SetTableView(Rec);
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    ExecuteOperation.SetTableView(CustomerEnvironment);
                     ExecuteOperation.SetOperationType("LH ACM Operation"::"Restore Environment");
                     ExecuteOperation.RunModal();
+                    CurrPage.Update(false);
                 end;
+            }
+            action(GetCapacity)
+            {
+                Caption = 'Get Used Storage';
+                Image = TestDatabase;
+                ToolTip = 'Get used storage for the selected environment only';
+                trigger OnAction()
+                var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
+                    AdminGetUsedStorage: Codeunit "LH ACM Admin Get Used Storage";
+                begin
+                    AdminGetUsedStorage.GetUsedStorageForEnvironment(Rec);
+                    CurrPage.Update(false);
+                end;
+            }
+        }
+        area(Navigation)
+        {
+            action(OpenEnvironment)
+            {
+                Caption = 'Open Environment';
+                Image = LinkWeb;
+                trigger OnAction()
+                begin
+                    Rec.OpenEnvironment();
+                end;
+            }
+            action(ActionLog)
+            {
+                Caption = 'View Action Log';
+                Image = Log;
+                RunObject = page "LH ACM Action Log";
+                RunPageLink = "Tenant ID" = FIELD("Tenant ID"), "Environment Name" = FIELD("Environment Name");
             }
         }
         area(Promoted)
@@ -174,10 +232,19 @@ page 70803 "LH ACM Customer Environments"
             group(Category_Process)
             {
                 Caption = 'Process';
-
+                actionref(RefreshEnvironments_Promoted; RefreshEnvironments)
+                {
+                }
                 actionref(RefreshApps_Promoted; RefreshApps)
                 {
                 }
+                actionref(OpenEnvironment_Promoted; OpenEnvironment)
+                {
+                }
+                actionref(ActionLog_Promoted; ActionLog)
+                {
+                }
+
             }
             group(Category_Operations)
             {
@@ -195,6 +262,10 @@ page 70803 "LH ACM Customer Environments"
                 actionref(DeleteEnvironments_Promoted; DeleteEnvironments)
                 {
                 }
+                actionref(GetCapacity_Promoted; GetCapacity)
+                {
+                }
+
             }
         }
     }

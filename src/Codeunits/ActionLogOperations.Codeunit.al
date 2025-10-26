@@ -14,8 +14,7 @@ codeunit 70806 "LH ACM Action Log Opp Scan"
         ActionLog.SetFilter("Operation Id", '<>%1', '');
         if ActionLog.FindSet() then
             repeat
-                IACMOperation := ActionLog.GetImplementation();
-                IACMOperation.PollOperation(ActionLog);
+                ActionLog.PollOperation();
             until ActionLog.Next() = 0;
     end;
 

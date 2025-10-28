@@ -4,6 +4,7 @@ page 70801 "LH ACM Customer Tenant Card"
     Caption = 'Customer Tenant Card';
     PageType = Card;
     SourceTable = "LH ACM Customer Tenant";
+    DataCaptionFields = "Customer Name", "Tenant ID";
 
     layout
     {
@@ -11,6 +12,7 @@ page 70801 "LH ACM Customer Tenant Card"
         {
             group(General)
             {
+
                 field("Tenant ID"; Rec."Tenant ID")
                 {
                 }
@@ -21,6 +23,15 @@ page 70801 "LH ACM Customer Tenant Card"
                 {
                 }
                 field("Customer Name"; Rec."Customer Name")
+                {
+                }
+                field("API Access Status"; Rec."API Access Status")
+                {
+                }
+                field("Next API Access Check"; Rec."Next API Access Check")
+                {
+                }
+                field("Token Expiry"; Rec."Token Expiry")
                 {
                 }
             }
@@ -97,6 +108,39 @@ page 70801 "LH ACM Customer Tenant Card"
                     GetEnv.GetEnvironments(Rec);
                 end;
             }
+            action(ViewTokenInfo)
+            {
+                Caption = 'View Token Info';
+                Image = Info;
+                trigger OnAction()
+                begin
+                    Message(Rec.GetTokenInfo());
+                end;
+            }
+            action(RefreshAccessToken)
+            {
+                Caption = 'Refresh Access Token';
+                Image = Refresh;
+                trigger OnAction()
+                begin
+                    Rec.RefreshAccessToken();
+                    Message('Access token refreshed successfully.');
+                    CurrPage.Update(false);
+                end;
+            }
+            action(ClearAccessToken)
+            {
+                Caption = 'Clear Access Token';
+                Image = Delete;
+                trigger OnAction()
+                begin
+                    if Confirm('Are you sure you want to clear the cached access token?') then begin
+                        Rec.ClearAccessToken();
+                        Message('Access token cleared.');
+                        CurrPage.Update(false);
+                    end;
+                end;
+            }
         }
         area(Navigation)
         {
@@ -126,6 +170,12 @@ page 70801 "LH ACM Customer Tenant Card"
                 {
                 }
                 actionref(GetEnvironments_Promoted; GetEnvironments)
+                {
+                }
+                actionref(RefreshAccessToken_Promoted; RefreshAccessToken)
+                {
+                }
+                actionref(ViewTokenInfo_Promoted; ViewTokenInfo)
                 {
                 }
             }

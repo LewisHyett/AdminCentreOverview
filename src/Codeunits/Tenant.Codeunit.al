@@ -2,9 +2,14 @@ codeunit 70804 "LH ACM Admin Tenant"
 {
     var
         AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
+        TenantAccessValidator: Codeunit "LH ACM Tenant Access Validator";
 
     procedure GetTenantData(CustomerTenant: Record "LH ACM Customer Tenant")
     begin
+        ResetQuotas(CustomerTenant);
+        if not TenantAccessValidator.ValidateTenantAccess(CustomerTenant) then
+            exit;
+
         GetQuotas(CustomerTenant);
     end;
 
@@ -15,8 +20,6 @@ codeunit 70804 "LH ACM Admin Tenant"
         JsonToken: JsonToken;
         Response: Text;
     begin
-        ResetQuotas(CustomerTenant);
-
         Response := AdminCentreAPI.GetQuotas(CustomerTenant."Tenant ID");
         if Response = '' then
             exit;

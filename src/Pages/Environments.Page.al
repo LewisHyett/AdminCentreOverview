@@ -61,10 +61,18 @@ page 70803 "LH ACM Customer Environments"
                 {
                     Visible = false;
                 }
-                field("Preferred End Time"; Rec."Preferred End Time")
+                field("Upgrade Date"; Rec."Upgrade Date")
                 {
+
+                }
+                field("Current Upgrade Version"; Rec."Current Upgrade Version")
+                {
+
                 }
                 field("Preferred Start Time"; Rec."Preferred Start Time")
+                {
+                }
+                field("Preferred End Time"; Rec."Preferred End Time")
                 {
                 }
                 field("App Source Update Cadence"; Rec."App Source Update Cadence")
@@ -122,24 +130,6 @@ page 70803 "LH ACM Customer Environments"
                     CurrPage.Update(false);
                 end;
             }
-            action(UpgradeEnvironments)
-            {
-                Caption = 'Upgrade Environments';
-                Image = UpdateXML;
-                ToolTip = 'Schedule upgrade for selected environments';
-
-                trigger OnAction()
-                var
-                    CustomerEnvironment: Record "LH ACM Customer Environment";
-                    ExecuteOperation: Report "LH ACM Execute Operation";
-                begin
-                    CurrPage.SetSelectionFilter(CustomerEnvironment);
-                    ExecuteOperation.SetTableView(CustomerEnvironment);
-                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Upgrade Environment");
-                    ExecuteOperation.RunModal();
-                    CurrPage.Update(false);
-                end;
-            }
             action(CopyEnvironments)
             {
                 Caption = 'Copy Environments';
@@ -152,9 +142,8 @@ page 70803 "LH ACM Customer Environments"
                     CustomerEnvironment: Record "LH ACM Customer Environment";
                 begin
                     CurrPage.SetSelectionFilter(CustomerEnvironment);
-                    ExecuteOperation.SetTableView(CustomerEnvironment);
-                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Copy Environment");
-                    ExecuteOperation.RunModal();
+                    Clear(PageActions);
+                    PageActions.CopyEnvironments(CustomerEnvironment);
                 end;
             }
             action(DeleteEnvironments)
@@ -165,13 +154,11 @@ page 70803 "LH ACM Customer Environments"
 
                 trigger OnAction()
                 var
-                    ExecuteOperation: Report "LH ACM Execute Operation";
                     CustomerEnvironment: Record "LH ACM Customer Environment";
                 begin
                     CurrPage.SetSelectionFilter(CustomerEnvironment);
-                    ExecuteOperation.SetTableView(CustomerEnvironment);
-                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Delete Environment");
-                    ExecuteOperation.RunModal();
+                    Clear(PageActions);
+                    PageActions.DeleteEnvironments(CustomerEnvironment);
                     CurrPage.Update(false);
                 end;
             }
@@ -184,12 +171,25 @@ page 70803 "LH ACM Customer Environments"
                 trigger OnAction()
                 var
                     CustomerEnvironment: Record "LH ACM Customer Environment";
-                    ExecuteOperation: Report "LH ACM Execute Operation";
                 begin
                     CurrPage.SetSelectionFilter(CustomerEnvironment);
-                    ExecuteOperation.SetTableView(CustomerEnvironment);
-                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Restore Environment");
-                    ExecuteOperation.RunModal();
+                    Clear(PageActions);
+                    PageActions.RestoreEnvironments(CustomerEnvironment);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(RecoverEnvironments)
+            {
+                Caption = 'Recover Environments';
+                Image = Refresh;
+                ToolTip = 'Recover selected environments';
+                trigger OnAction()
+                var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
+                begin
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    Clear(PageActions);
+                    PageActions.RecoverEnvironments(CustomerEnvironment);
                     CurrPage.Update(false);
                 end;
             }
@@ -204,6 +204,49 @@ page 70803 "LH ACM Customer Environments"
                     AdminGetUsedStorage: Codeunit "LH ACM Admin Get Used Storage";
                 begin
                     AdminGetUsedStorage.GetUsedStorageForEnvironment(Rec);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(SetUpdateSettings)
+            {
+                Caption = 'Set Update Time';
+                Image = DateRange;
+                ToolTip = 'Set update time window for selected environments';
+                trigger OnAction()
+                var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
+                begin
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    PageActions.SetUpdateSettings(CustomerEnvironment);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(SetUpdateDate)
+            {
+                Caption = 'Reschedule Upgrade Date';
+                Image = Calendar;
+                ToolTip = 'Reschedule the Upgrade Date for selected environments. An Upgrade Date must already be set to use this action.';
+                trigger OnAction()
+                var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
+                begin
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    PageActions.RescheduleUpgradeDate(CustomerEnvironment);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(SetEnvironmentVersion)
+            {
+                Caption = 'Set Target Version & Date';
+                Image = NumberGroup;
+                ToolTip = 'Set target version & Date for selected environments';
+                trigger OnAction()
+                var
+                    CustomerEnvironment: Record "LH ACM Customer Environment";
+                begin
+                    CurrPage.SetSelectionFilter(CustomerEnvironment);
+                    Clear(PageActions);
+                    PageActions.SetTargetVersionDate(CustomerEnvironment);
                     CurrPage.Update(false);
                 end;
             }
@@ -250,9 +293,6 @@ page 70803 "LH ACM Customer Environments"
             {
                 Caption = 'Operations';
 
-                actionref(UpgradeEnvironments_Promoted; UpgradeEnvironments)
-                {
-                }
                 actionref(CopyEnvironments_Promoted; CopyEnvironments)
                 {
                 }
@@ -262,11 +302,28 @@ page 70803 "LH ACM Customer Environments"
                 actionref(DeleteEnvironments_Promoted; DeleteEnvironments)
                 {
                 }
+                actionref(RecoverEnvironments_Promoted; RecoverEnvironments)
+                {
+                }
                 actionref(GetCapacity_Promoted; GetCapacity)
                 {
                 }
-
+                group(UpdateSettings)
+                {
+                    Caption = 'Update Settings';
+                    actionref(SetUpdateSettings_Promoted; SetUpdateSettings)
+                    {
+                    }
+                    actionref(SetEnvironmentVersion_Promoted; SetEnvironmentVersion)
+                    {
+                    }
+                    actionref(SetUpdateDate_Promoted; SetUpdateDate)
+                    {
+                    }
+                }
             }
         }
     }
+    var
+        PageActions: Codeunit "LH ACM Page Actions";
 }

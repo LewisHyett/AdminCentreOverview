@@ -71,6 +71,7 @@ table 70805 "LH ACM Action Log"
         field(20; "Environment Type"; Text[20])
         {
         }
+
     }
 
     keys

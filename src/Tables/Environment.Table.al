@@ -37,7 +37,7 @@ table 70801 "LH ACM Customer Environment"
         {
             ToolTip = 'The date on which the enforced update period for the current major version of the environment starts';
         }
-        field(10; Status; Text[50])
+        field(10; Status; Text[30])
         {
         }
         field(11; "App Source Update Cadence"; Text[50])
@@ -53,11 +53,11 @@ table 70801 "LH ACM Customer Environment"
         {
             ToolTip = 'Size of the environment in gigabytes.';
         }
-        field(15; "Preferred Start Time"; DateTime)
+        field(15; "Preferred Start Time"; Time)
         {
             ToolTip = 'Start of an environment''s update window';
         }
-        field(16; "Preferred End Time"; DateTime)
+        field(16; "Preferred End Time"; Time)
         {
             ToolTip = 'End of an environment''s update window';
         }
@@ -70,6 +70,14 @@ table 70801 "LH ACM Customer Environment"
             CalcFormula = max("LH ACM Env. Update Schedule"."Target Version" where("Tenant Id" = field("Tenant ID"), "Environment Name" = field("Environment Name"), Available = const(true)));
             Editable = false;
             FieldClass = FlowField;
+        }
+        field(19; "Upgrade Date"; Date)
+        {
+            ToolTip = 'The date when the environment is scheduled to update.';
+        }
+        field(20; "Current Upgrade Version"; Text[20])
+        {
+            ToolTip = 'The version to which the environment is currently set to upgrade to.';
         }
         field(100; Apps; Integer)
         {
@@ -89,6 +97,7 @@ table 70801 "LH ACM Customer Environment"
             Editable = false;
             FieldClass = FlowField;
         }
+
     }
 
     keys

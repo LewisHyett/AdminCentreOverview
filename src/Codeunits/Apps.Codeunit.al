@@ -2,6 +2,7 @@ codeunit 70802 "LH ACM Apps"
 {
     var
         AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
+        TenantAccessValidator: Codeunit "LH ACM Tenant Access Validator";
 
     procedure GetInstalledApps(CustomerEnvironment: Record "LH ACM Customer Environment")
     var
@@ -10,6 +11,9 @@ codeunit 70802 "LH ACM Apps"
     begin
         CustomerTenant.Get(CustomerEnvironment."Tenant ID");
         ClearExistingEnvironmentApps(CustomerTenant, CustomerEnvironment);
+        if not TenantAccessValidator.ValidateTenantAccess(CustomerTenant) then
+            exit;
+
         Response := AdminCentreAPI.GetInstalledApps(CustomerTenant."Tenant ID", CustomerEnvironment."Environment Name");
         ProcessResponse(CustomerTenant, CustomerEnvironment, Response);
     end;
@@ -32,6 +36,10 @@ codeunit 70802 "LH ACM Apps"
             exit;
 
         JsonToken.ReadFrom(Response);
+
+        if JsonToken.AsObject().Contains('code') then
+            exit; // Error response
+
         if not JsonToken.SelectToken('value', JsonToken) then
             exit;
 
@@ -100,8 +108,7 @@ codeunit 70802 "LH ACM Apps"
             AppUpdate.SetRange("Environment Type", CustomerEnvironment."Environment Type");
             AppUpdate.SetRange("Environment Name", CustomerEnvironment."Environment Name");
             AppUpdate.SetRange("App ID", App.AsObject().GetText('appId'));
-            if AppUpdate.FindFirst() then
-                AppUpdate.Delete(true);
+            AppUpdate.DeleteAll(true);
 
             AppUpdate.Init();
             AppUpdate."Tenant ID" := CustomerEnvironment."Tenant ID";

@@ -2,10 +2,13 @@ codeunit 70800 "LH ACM Get Environment"
 {
     var
         AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
+        TenantAccessValidator: Codeunit "LH ACM Tenant Access Validator";
 
     procedure GetEnvironments(var CustomerTenant: Record "LH ACM Customer Tenant")
     begin
         ClearCustomerEnvironments(CustomerTenant."Tenant ID");
+        if not TenantAccessValidator.ValidateTenantAccess(CustomerTenant) then
+            exit;
         ProcessReponse(CustomerTenant, AdminCentreAPI.GetEnvironments(CustomerTenant."Tenant ID"));
         Commit();
 
@@ -21,6 +24,8 @@ codeunit 70800 "LH ACM Get Environment"
         CustomerTenant.Get(CustomerEnvironment."Tenant ID");
 
         ClearCustomerEnvironment(CustomerEnvironment."Tenant ID", CustomerEnvironment."Environment Name");
+        if not TenantAccessValidator.ValidateTenantAccess(CustomerTenant) then
+            exit;
         ProcessReponse(CustomerTenant, AdminCentreAPI.GetEnvironment(CustomerTenant."Tenant ID", EnvironmentName));
         Commit();
 
@@ -37,6 +42,9 @@ codeunit 70800 "LH ACM Get Environment"
             exit;
 
         JsonToken.ReadFrom(Response);
+        if JsonToken.AsObject().Contains('code') then
+            exit; // Error response
+
         if JsonToken.SelectToken('value', JsonToken) then begin
             JsonArray := JsonToken.AsArray();
             foreach Environment in JsonArray do
@@ -100,15 +108,12 @@ codeunit 70800 "LH ACM Get Environment"
 
     local procedure GetRelatedValues(CustomerTenant: Record "LH ACM Customer Tenant"; var CustomerEnvironment: Record "LH ACM Customer Environment")
     begin
-        GetUsedStorageForEnvironment(CustomerTenant, CustomerEnvironment);
         GetUpdateSettingsForEnvironment(CustomerTenant, CustomerEnvironment);
+        GetScheduledUpdate(CustomerTenant, CustomerEnvironment);
+        CustomerEnvironment.Modify(true);
+
         GetUpdateOptionsForEnvironment(CustomerEnvironment);
         GetInstalledApps(CustomerTenant, CustomerEnvironment);
-    end;
-
-    local procedure GetUsedStorageForEnvironment(CustomerTenant: Record "LH ACM Customer Tenant"; var CustomerEnvironment: Record "LH ACM Customer Environment")
-    begin
-        // handled via a seperate Job Queue as this can take some time
     end;
 
     local procedure GetInstalledApps(CustomerTenant: Record "LH ACM Customer Tenant"; var CustomerEnvironment: Record "LH ACM Customer Environment")
@@ -128,13 +133,12 @@ codeunit 70800 "LH ACM Get Environment"
             exit;
 
         JsonObject.ReadFrom(Response);
-        CustomerEnvironment."Preferred Start Time" := JsonObject.GetDateTime('preferredStartTimeUtc', true);
-        CustomerEnvironment."Preferred End Time" := JsonObject.GetDateTime('preferredEndTimeUtc', true);
+        CustomerEnvironment."Preferred Start Time" := DT2Time(JsonObject.GetDateTime('preferredStartTimeUtc', true));
+        CustomerEnvironment."Preferred End Time" := DT2Time(JsonObject.GetDateTime('preferredEndTimeUtc', true));
         CustomerEnvironment."Time Zone Id" := JsonObject.GetText('timeZoneId');
-        CustomerEnvironment.Modify(true);
     end;
 
-    local procedure GetUpdateOptionsForEnvironment(var CustomerEnvironment: Record "LH ACM Customer Environment")
+    local procedure GetUpdateOptionsForEnvironment(CustomerEnvironment: Record "LH ACM Customer Environment")
     var
         EnvUpdateSchedule: Record "LH ACM Env. Update Schedule";
         Month, Year : Integer;
@@ -160,6 +164,7 @@ codeunit 70800 "LH ACM Get Environment"
             UpdateJsonObject := Update.AsObject();
             EnvUpdateSchedule.Init();
             EnvUpdateSchedule."Tenant Id" := CustomerEnvironment."Tenant ID";
+            EnvUpdateSchedule."Environment Type" := CustomerEnvironment."Environment Type";
             EnvUpdateSchedule."Environment Name" := CustomerEnvironment."Environment Name";
             EnvUpdateSchedule."Target Version" := UpdateJsonObject.GetText('targetVersion', true);
             EnvUpdateSchedule.Selected := UpdateJsonObject.GetBoolean('selected', true);
@@ -184,5 +189,19 @@ codeunit 70800 "LH ACM Get Environment"
 
             EnvUpdateSchedule.Insert(true);
         end;
+    end;
+
+    local procedure GetScheduledUpdate(CustomerTenant: Record "LH ACM Customer Tenant"; var CustomerEnvironment: Record "LH ACM Customer Environment")
+    var
+        JsonObject: JsonObject;
+        Response: Text;
+    begin
+        Response := AdminCentreAPI.GetScheduledUpdate(CustomerEnvironment);
+        if Response = '' then
+            exit;
+
+        JsonObject.ReadFrom(Response);
+        CustomerEnvironment."Upgrade Date" := DT2Date(JsonObject.GetDateTime('upgradeDate', true));
+        CustomerEnvironment."Current Upgrade Version" := JsonObject.GetText('targetVersion', true);
     end;
 }

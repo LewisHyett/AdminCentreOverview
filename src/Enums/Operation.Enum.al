@@ -10,7 +10,7 @@ enum 70802 "LH ACM Operation" implements "LH ACM Operation"
     value(1; "Upgrade Environment")
     {
         Caption = 'Upgrade Environment';
-        Implementation = "LH ACM Operation" = "LH ACM Upgrade Environment";
+        Implementation = "LH ACM Operation" = "LH ACM Set Update Settings";
     }
     value(2; "Copy Environment")
     {
@@ -21,11 +21,6 @@ enum 70802 "LH ACM Operation" implements "LH ACM Operation"
     {
         Caption = 'Delete Environment';
         Implementation = "LH ACM Operation" = "LH ACM Delete Environment";
-    }
-    value(4; "Reschedule Update")
-    {
-        Caption = 'Reschedule Update';
-        Implementation = "LH ACM Operation" = "LH ACM Reschedule Update";
     }
     value(5; "Update App")
     {
@@ -46,5 +41,30 @@ enum 70802 "LH ACM Operation" implements "LH ACM Operation"
     {
         Caption = 'Uninstall App';
         Implementation = "LH ACM Operation" = "LH ACM Uninstall App Operation";
+    }
+    value(9; "Cancel App Update")
+    {
+        Caption = 'Cancel App Update';
+        Implementation = "LH ACM Operation" = "LH ACM Ccl. App Update Op.";
+    }
+    value(10; "Set Upgrade Values")
+    {
+        Caption = 'Set Environment Version';
+        Implementation = "LH ACM Operation" = "LH ACM Set Environment Version";
+    }
+    value(11; "Set Update Settings")
+    {
+        Caption = 'Set Update Settings';
+        Implementation = "LH ACM Operation" = "LH ACM Set Update Settings";
+    }
+    value(12; "Reschedule Upgrade")
+    {
+        Caption = 'Reschedule Upgrade Date';
+        Implementation = "LH ACM Operation" = "LH ACM Reschedule Upg. Date";
+    }
+    value(13; "Recover Environment")
+    {
+        Caption = 'Recover Environment';
+        Implementation = "LH ACM Operation" = "LH ACM Recover Environment";
     }
 }

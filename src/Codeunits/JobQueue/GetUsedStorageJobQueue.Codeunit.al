@@ -9,6 +9,7 @@ codeunit 70813 "LH ACM Get Used Storage JQ"
         SelectLatestVersion();
 
         CustomerTenant.Reset();
+        CustomerTenant.SetRange("API Access Status", CustomerTenant."API Access Status"::Accessible);
         if CustomerTenant.FindSet() then
             repeat
                 AdminGetUsedStorage.GetUsedStorageForEnvironments(CustomerTenant."Tenant ID");

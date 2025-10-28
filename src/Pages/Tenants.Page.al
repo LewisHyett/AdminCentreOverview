@@ -29,6 +29,12 @@ page 70800 "LH ACM Customer Tenants"
                 field(Environments; Rec.Environments)
                 {
                 }
+                field("API Access Status"; Rec."API Access Status")
+                {
+                }
+                field("Last API Access Check"; Rec."Next API Access Check")
+                {
+                }
             }
         }
     }

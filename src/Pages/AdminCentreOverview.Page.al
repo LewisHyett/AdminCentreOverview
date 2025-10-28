@@ -59,6 +59,21 @@ page 70805 "LH ACM Admin Centre Overview"
                 {
                     StyleExpr = StyleExpr;
                 }
+                field("Environment Upgrade Version"; Rec."Environment Upgrade Version")
+                {
+                    StyleExpr = StyleExpr;
+                    HideValue = HideEnvField;
+                }
+                field("Environment Update Start"; Rec."Environment Update Start")
+                {
+                    StyleExpr = StyleExpr;
+                    HideValue = HideEnvField;
+                }
+                field("Latest Version Available"; Rec."Latest Version Available")
+                {
+                    StyleExpr = StyleExpr;
+                    HideValue = HideEnvField;
+                }
                 field("App Name"; Rec."App Name")
                 {
                     StyleExpr = StyleExpr;
@@ -68,6 +83,10 @@ page 70805 "LH ACM Admin Centre Overview"
                     StyleExpr = StyleExpr;
                 }
                 field("App Version"; Rec."App Version")
+                {
+                    StyleExpr = StyleExpr;
+                }
+                field("App Update Version"; Rec."App Update Version")
                 {
                     StyleExpr = StyleExpr;
                 }
@@ -90,19 +109,20 @@ page 70805 "LH ACM Admin Centre Overview"
                 {
                     Caption = 'Create New Environment';
                     Scope = Repeater;
-
-                    trigger OnAction()
-                    begin
-                        // Implement action
-                    end;
+                    Visible = false;
+                    Enabled = false;
                 }
                 action(CopyEnvironment)
                 {
                     Caption = 'Copy Environment';
                     Scope = Repeater;
                     trigger OnAction()
+                    var
+                        CustomerEnvironment: Record "LH ACM Customer Environment";
                     begin
-                        // Implement action
+                        GetSelectedCustomerEnvironments(CustomerEnvironment);
+                        Clear(PageActions);
+                        PageActions.CopyEnvironments(CustomerEnvironment);
                     end;
                 }
                 action(DeleteEnvironment)
@@ -110,8 +130,12 @@ page 70805 "LH ACM Admin Centre Overview"
                     Caption = 'Delete Environment';
                     Scope = Repeater;
                     trigger OnAction()
+                    var
+                        CustomerEnvironment: Record "LH ACM Customer Environment";
                     begin
-                        // Implement action
+                        GetSelectedCustomerEnvironments(CustomerEnvironment);
+                        Clear(PageActions);
+                        PageActions.DeleteEnvironments(CustomerEnvironment);
                     end;
                 }
                 action(RecoverEnvironment)
@@ -119,66 +143,83 @@ page 70805 "LH ACM Admin Centre Overview"
                     Caption = 'Recover Environment';
                     Scope = Repeater;
                     trigger OnAction()
+                    var
+                        CustomerEnvironment: Record "LH ACM Customer Environment";
                     begin
-                        // Implement action
+                        GetSelectedCustomerEnvironments(CustomerEnvironment);
+                        Clear(PageActions);
+                        PageActions.RecoverEnvironments(CustomerEnvironment);
                     end;
                 }
                 action(RenameEnvironment)
                 {
                     Caption = 'Rename Environment';
                     Scope = Repeater;
-                    trigger OnAction()
-                    begin
-                        // Implement action
-                    end;
                 }
                 action(RestoreEnvironment)
                 {
                     Caption = 'Restore Environment';
                     Scope = Repeater;
                     trigger OnAction()
+                    var
+                        CustomerEnvironment: Record "LH ACM Customer Environment";
                     begin
-                        // Implement action
+                        GetSelectedCustomerEnvironments(CustomerEnvironment);
+                        Clear(PageActions);
+                        PageActions.RestoreEnvironments(CustomerEnvironment);
                     end;
+
                 }
             }
-            group(UpdateSettings)
+            group(EnvUpdateSettings)
             {
-                Caption = 'Update Settings';
+                Caption = 'Environment Update Settings';
                 action(SetUpdateSettings)
                 {
                     Caption = 'Set Update Settings';
                     Scope = Repeater;
                     trigger OnAction()
+                    var
+                        CustomerEnvironment: Record "LH ACM Customer Environment";
                     begin
-                        // Implement action
+                        GetSelectedCustomerEnvironments(CustomerEnvironment);
+                        Clear(PageActions);
+                        PageActions.SetUpdateSettings(CustomerEnvironment);
                     end;
                 }
-                action(SetAppUpdateCadence)
-                {
-                    Caption = 'Set App Update Cadence';
-                    Scope = Repeater;
-                    trigger OnAction()
-                    begin
-                        // Implement action
-                    end;
-                }
+                // action(SetAppUpdateCadence)
+                // {
+                //     Caption = 'Set App Update Cadence';
+                //     Scope = Repeater;
+                //     trigger OnAction()
+                //     begin
+                //         // Implement action
+                //     end;
+                // }
                 action(SelectTargetUpdateVersion)
                 {
                     Caption = 'Select Target Update Version';
                     Scope = Repeater;
                     trigger OnAction()
+                    var
+                        CustomerEnvironment: Record "LH ACM Customer Environment";
                     begin
-                        // Implement action
+                        GetSelectedCustomerEnvironments(CustomerEnvironment);
+                        Clear(PageActions);
+                        PageActions.SetTargetVersionDate(CustomerEnvironment);
                     end;
                 }
                 action(RescheduleUpdate)
                 {
-                    Caption = 'Reschedule Update';
+                    Caption = 'Reschedule Upgrade Date';
                     Scope = Repeater;
                     trigger OnAction()
+                    var
+                        CustomerEnvironment: Record "LH ACM Customer Environment";
                     begin
-                        // Implement action
+                        GetSelectedCustomerEnvironments(CustomerEnvironment);
+                        Clear(PageActions);
+                        PageActions.RescheduleUpgradeDate(CustomerEnvironment);
                     end;
                 }
             }
@@ -213,9 +254,9 @@ page 70805 "LH ACM Admin Centre Overview"
                 actionref(SetUpdateSettings_Promoted; SetUpdateSettings)
                 {
                 }
-                actionref(SetAppUpdateCadence_Promoted; SetAppUpdateCadence)
-                {
-                }
+                // actionref(SetAppUpdateCadence_Promoted; SetAppUpdateCadence)
+                // {
+                // }
                 actionref(SelectTargetUpdateVersion_Promoted; SelectTargetUpdateVersion)
                 {
                 }
@@ -237,15 +278,23 @@ page 70805 "LH ACM Admin Centre Overview"
     begin
         case Rec.Indentation of
             0:
-                StyleExpr := Format(PageStyle::Strong);
+                begin
+                    HideEnvField := false;
+                    StyleExpr := Format(PageStyle::Strong);
+                end;
             1:
-                StyleExpr := Format(PageStyle::Subordinate);
+                begin
+                    StyleExpr := Format(PageStyle::Subordinate);
+                    HideEnvField := true;
+                end;
         end;
     end;
 
     var
+        PageActions: Codeunit "LH ACM Page Actions";
         CustomerNameFilter: Text;
         StyleExpr: Text;
+        HideEnvField: Boolean;
 
     local procedure LoadData()
     var
@@ -282,14 +331,10 @@ page 70805 "LH ACM Admin Centre Overview"
     begin
         Rec.Init();
         Rec.Id := Id;
-        Rec."Customer Name" := TESCustomerTenant."Customer Name";
         Rec."Tenant ID" := TESEnvironmentApp."Tenant ID";
         Rec."Environment Type" := TESCustomerEnvironment."Environment Type";
         Rec."Environment Name" := TESEnvironmentApp."Environment Name";
-        Rec."App Name" := TESEnvironmentApp."App Name";
         Rec."App ID" := TESEnvironmentApp."App ID";
-        Rec."App Publisher" := TESEnvironmentApp."App Publisher";
-        Rec."App Version" := TESEnvironmentApp."App Version";
         Rec."Line Type" := Rec."Line Type"::App;
         Rec.Indentation := 1;
         Rec.Insert(true);
@@ -300,13 +345,25 @@ page 70805 "LH ACM Admin Centre Overview"
         Rec.Init();
         Rec.Id := Id;
         Rec."Tenant ID" := TESCustomerEnvironment."Tenant ID";
-        Rec."Customer Name" := TESCustomerTenant."Customer Name";
         Rec."Environment Type" := TESCustomerEnvironment."Environment Type";
         Rec."Environment Name" := TESCustomerEnvironment."Environment Name";
         Rec."Line Type" := Rec."Line Type"::Environment;
         Rec.Indentation := 0;
-        Rec.Status := TESCustomerEnvironment.Status;
-        Rec."Environment Version" := TESCustomerEnvironment.Version;
         Rec.Insert(true);
+    end;
+
+    local procedure GetSelectedCustomerEnvironments(var CustomerEnvironment: Record "LH ACM Customer Environment")
+    var
+        Overview: Record "LH ACM Admin Centre Overview";
+    begin
+        Overview.Copy(Rec, true);
+        CurrPage.SetSelectionFilter(Overview);
+        Overview.FindSet();
+        repeat
+            if CustomerEnvironment.Get(Overview."Tenant ID", Overview."Environment Type", Overview."Environment Name") then begin
+                CustomerEnvironment.Mark(true);
+            end;
+        until Overview.Next() = 0;
+        CustomerEnvironment.MarkedOnly(true);
     end;
 }

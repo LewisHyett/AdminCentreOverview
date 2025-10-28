@@ -1,10 +1,22 @@
 codeunit 70815 "LH ACM Action Log Manager"
 {
+    var
+        TenantAccessValidator: Codeunit "LH ACM Tenant Access Validator";
+
     procedure ExecuteActionLog(var ActionLog: Record "LH ACM Action Log"): Boolean
     var
+        CustomerTenant: Record "LH ACM Customer Tenant";
         Operation: Interface "LH ACM Operation";
     begin
         Operation := GetOperation(ActionLog.Operation);
+
+        CustomerTenant.Get(ActionLog."Tenant ID");
+        if not TenantAccessValidator.ValidateTenantAccess(CustomerTenant) then begin
+            ActionLog.Status := ActionLog.Status::Failed;
+            ActionLog."Error Message" := 'API Access Denied for Tenant';
+            ActionLog.Modify(true);
+            exit(false);
+        end;
 
         if not Operation.Validate(ActionLog) then
             exit(false);
@@ -26,13 +38,18 @@ codeunit 70815 "LH ACM Action Log Manager"
 
     local procedure GetOperation(OperationType: Enum "LH ACM Operation"): Interface "LH ACM Operation"
     var
+        CclAppUpdateOp: Codeunit "LH ACM Ccl. App Update Op.";
         CopyEnvironment: Codeunit "LH ACM Copy Environment";
+        DeleteEnvironment: Codeunit "LH ACM Delete Environment";
         InstallAppOp: Codeunit "LH ACM Install App Operation";
+        RestoreEnvironment: Codeunit "LH ACM Restore Environment";
+        SetEnvironmentVersion: Codeunit "LH ACM Set Environment Version";
+        SetUpdateDate: Codeunit "LH ACM Reschedule Upg. Date";
+        SetUpdateSettings: Codeunit "LH ACM Set Update Settings";
+        UpgradeEnvironment: Codeunit "LH ACM Set Update Settings";
         UninstallAppOp: Codeunit "LH ACM Uninstall App Operation";
         UpgradeAppOp: Codeunit "LH ACM Update App Operation";
-        RestoreEnvironment: Codeunit "LH ACM Restore Environment";
-        UpgradeEnvironment: Codeunit "LH ACM Upgrade Environment";
-        DeleteEnvironment: Codeunit "LH ACM Delete Environment";
+        RecoverEnvironment: Codeunit "LH ACM Recover Environment";
     begin
         case OperationType of
             OperationType::"Update App":
@@ -41,15 +58,24 @@ codeunit 70815 "LH ACM Action Log Manager"
                 exit(InstallAppOp);
             OperationType::"Uninstall App":
                 exit(UninstallAppOp);
+            OperationType::"Cancel App Update":
+                exit(CclAppUpdateOp);
             OperationType::"Copy Environment":
                 exit(CopyEnvironment);
             OperationType::"Restore Environment":
                 exit(RestoreEnvironment);
+            OperationType::"Recover Environment":
+                exit(RecoverEnvironment);
             OperationType::"Upgrade Environment":
                 exit(UpgradeEnvironment);
             OperationType::"Delete Environment":
                 exit(DeleteEnvironment);
-
+            OperationType::"Set Update Settings":
+                exit(SetUpdateSettings);
+            OperationType::"Set Upgrade Values":
+                exit(SetEnvironmentVersion);
+            OperationType::"Reschedule Upgrade":
+                exit(SetUpdateDate);
             else
                 Error('Operation type %1 is not implemented', OperationType);
         end;

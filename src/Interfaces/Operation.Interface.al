@@ -16,4 +16,7 @@ interface "LH ACM Operation"
     procedure Validate(var ActionLog: Record "LH ACM Action Log"): Boolean;
 
     procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
+
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+
 }

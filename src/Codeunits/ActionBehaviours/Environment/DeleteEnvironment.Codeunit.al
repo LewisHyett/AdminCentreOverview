@@ -15,28 +15,49 @@ codeunit 70810 "LH ACM Delete Environment" implements "LH ACM Operation"
         Commit();
 
         Response := AdminCentreAPI.DeleteEnvironment(ActionLog."Tenant ID", ActionLog."Environment Name");
-        exit(DefaultOperation.InitialiseOperation(Response, ActionLog, GetDefaultErrorMessage()));
+        DefaultOperation.InitialiseOperation(Response, ActionLog, GetDefaultErrorMessage());
+        if ActionLog.Status <> ActionLog.Status::Failed then begin
+            // Set to Complete as tracking operation is not possible
+            ActionLog.Status := ActionLog.Status::Completed;
+            ActionLog.Modify(true);
+            exit(true);
+        end;
     end;
 
     procedure Validate(var ActionLog: Record "LH ACM Action Log"): Boolean
     var
         CustomerEnvironment: Record "LH ACM Customer Environment";
     begin
-        if not CustomerEnvironment.Get(ActionLog."Tenant ID", ActionLog."Environment Type", ActionLog."Environment Name") then
-            Error('Customer environment not found');
+        if not CustomerEnvironment.Get(ActionLog."Tenant ID", ActionLog."Environment Type", ActionLog."Environment Name") then begin
+            ActionLog.Status := ActionLog.Status::Failed;
+            ActionLog."Error Message" := 'Customer environment not found';
+            ActionLog.Modify(true);
+            exit(false);
+        end;
 
         exit(true);
     end;
 
+    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
+    var
+        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Queue";
+    begin
+        ActionLogOppScan.PollEnvironment(ActionLog);
+    end;
+
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        CustomerEnvironment: Record "LH ACM Customer Environment";
+        JsonObject: JsonObject;
+        ParametersJsonObject: JsonObject;
+        JsonToken: JsonToken;
+    begin
+        // Nothing to do besides refresh environments?
+    end;
+
+
     local procedure GetDefaultErrorMessage(): Text
     begin
         exit('Failed to delete environment');
-    end;
-
-    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
-    var
-        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Scan";
-    begin
-        ActionLogOppScan.PollEnvironment(ActionLog);
     end;
 }

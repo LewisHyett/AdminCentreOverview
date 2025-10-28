@@ -38,11 +38,19 @@ codeunit 70822 "LH ACM Uninstall App Operation" implements "LH ACM Operation"
     var
         EnvironmentApp: Record "LH ACM Environment App";
     begin
-        if ActionLog."App Id" = '' then
-            Error('App ID must be specified');
+        if ActionLog."App Id" = '' then begin
+            ActionLog.Status := ActionLog.Status::Failed;
+            ActionLog."Error Message" := 'App ID must be specified';
+            ActionLog.Modify(true);
+            exit(false);
+        end;
 
-        if not EnvironmentApp.Get(ActionLog."Tenant ID", ActionLog."Environment Name", ActionLog."App Id") then
-            Error('App not found in environment');
+        if not EnvironmentApp.Get(ActionLog."Tenant ID", ActionLog."Environment Name", ActionLog."App Id") then begin
+            ActionLog.Status := ActionLog.Status::Failed;
+            ActionLog."Error Message" := 'App not found in environment';
+            ActionLog.Modify(true);
+            exit(false);
+        end;
 
         exit(true);
     end;
@@ -53,6 +61,26 @@ codeunit 70822 "LH ACM Uninstall App Operation" implements "LH ACM Operation"
     end;
 
     procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
+    var
+        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Queue";
     begin
+        ActionLogOppScan.PollApp(ActionLog);
     end;
+
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        EnvironmentApp: Record "LH ACM Environment App";
+        JsonObject: JsonObject;
+        ParametersJsonObject: JsonObject;
+        JsonToken: JsonToken;
+    begin
+        if ActionLog.Status <> ActionLog.Status::Completed then
+            exit;
+
+        if not EnvironmentApp.Get(ActionLog."Tenant ID", ActionLog."Environment Name", ActionLog."App Id") then
+            exit;
+
+        EnvironmentApp.Delete(true);
+    end;
+
 }

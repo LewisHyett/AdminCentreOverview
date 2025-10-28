@@ -2,6 +2,8 @@ table 70807 "LH ACM App Update"
 {
     Caption = 'App Update';
     DataClassification = ToBeClassified;
+    LookupPageId = "LH ACM App Updates";
+    DrillDownPageId = "LH ACM App Updates";
 
     fields
     {
@@ -32,7 +34,7 @@ table 70807 "LH ACM App Update"
 
     keys
     {
-        key(Key1; "Tenant ID", "Environment Name", "App ID")
+        key(Key1; "Tenant ID", "Environment Type", "Environment Name", "App ID")
         {
             Clustered = true;
         }

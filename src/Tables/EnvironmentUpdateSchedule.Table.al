@@ -10,41 +10,45 @@ table 70806 "LH ACM Env. Update Schedule"
         field(1; "Tenant Id"; Text[50])
         {
         }
-        field(2; "Environment Name"; Text[50])
+        field(2; "Environment Type"; Text[30])
         {
         }
-        field(3; "Target Version"; Text[20])
+        field(3; "Environment Name"; Text[50])
+        {
+            TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant Id"), "Environment Type" = field("Environment Type"));
+        }
+        field(4; "Target Version"; Text[20])
         {
         }
-        field(4; Selected; Boolean)
+        field(5; Selected; Boolean)
         {
         }
-        field(5; Available; Boolean)
+        field(6; Available; Boolean)
         {
         }
-        field(6; "Latest Selectable DateTime"; DateTime)
+        field(7; "Latest Selectable DateTime"; DateTime)
         {
         }
-        field(7; "Scheduled Update DateTime"; DateTime)
+        field(8; "Scheduled Update DateTime"; DateTime)
         {
         }
-        field(8; "Ignore Update Window"; Boolean)
+        field(9; "Ignore Update Window"; Boolean)
         {
         }
-        field(9; "Rollout Status"; Text[20])
+        field(10; "Rollout Status"; Text[20])
         {
         }
-        field(10; "Expected Availability"; Date)
+        field(11; "Expected Availability"; Date)
         {
         }
-        field(11; "Target Version Type"; Text[20])
+        field(12; "Target Version Type"; Text[20])
         {
         }
     }
 
     keys
     {
-        key(Key1; "Tenant Id", "Environment Name", "Target Version")
+        key(Key1; "Tenant Id", "Environment Type", "Environment Name", "Target Version")
         {
             Clustered = true;
         }

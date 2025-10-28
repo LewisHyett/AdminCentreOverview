@@ -95,17 +95,14 @@ page 70804 "LH ACM Environment App"
                 Caption = 'Upgrade Apps';
                 Image = UpdateXML;
                 ToolTip = 'Upgrade selected apps';
-
                 trigger OnAction()
                 var
                     EnvironmentApp: Record "LH ACM Environment App";
-                    ExecuteOperation: Report "LH ACM Execute Operation";
                 begin
                     CurrPage.SetSelectionFilter(EnvironmentApp);
                     EnvironmentApp.SetFilter("Available Update Version", '<>%1', '');
-                    ExecuteOperation.SetTableView(EnvironmentApp);
-                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Update App");
-                    ExecuteOperation.RunModal();
+                    PageActions.UpdateApps(EnvironmentApp);
+                    CurrPage.Update(false);
                 end;
             }
             action(InstallSelectedApps)
@@ -117,12 +114,14 @@ page 70804 "LH ACM Environment App"
 
                 trigger OnAction()
                 var
+                    EnvironmentApp: Record "LH ACM Environment App";
                     ExecuteOperation: Report "LH ACM Execute Operation";
                 begin
-                    CurrPage.SetSelectionFilter(Rec);
-                    ExecuteOperation.SetTableView(Rec);
+                    CurrPage.SetSelectionFilter(EnvironmentApp);
+                    ExecuteOperation.SetTableView(EnvironmentApp);
                     ExecuteOperation.SetOperationType("LH ACM Operation"::"Install App");
                     ExecuteOperation.RunModal();
+                    CurrPage.Update(false);
                 end;
             }
             action(UninstallSelectedApps)
@@ -130,15 +129,29 @@ page 70804 "LH ACM Environment App"
                 Caption = 'Uninstall Apps';
                 Image = Delete;
                 ToolTip = 'Uninstall selected apps';
-
                 trigger OnAction()
                 var
-                    ExecuteOperation: Report "LH ACM Execute Operation";
+                    EnvironmentApp: Record "LH ACM Environment App";
                 begin
-                    CurrPage.SetSelectionFilter(Rec);
-                    ExecuteOperation.SetTableView(Rec);
-                    ExecuteOperation.SetOperationType("LH ACM Operation"::"Uninstall App");
-                    ExecuteOperation.RunModal();
+                    CurrPage.SetSelectionFilter(EnvironmentApp);
+                    EnvironmentApp.SetFilter("Available Update Version", '<>%1', '');
+                    PageActions.UninstallApps(EnvironmentApp);
+                    CurrPage.Update(false);
+                end;
+            }
+            action(CancelAppUpdate)
+            {
+                Caption = 'Cancel App Update';
+                Image = Cancel;
+                ToolTip = 'Cancel scheduled app update';
+                trigger OnAction()
+                var
+                    EnvironmentApp: Record "LH ACM Environment App";
+                begin
+                    CurrPage.SetSelectionFilter(EnvironmentApp);
+                    EnvironmentApp.SetFilter("Available Update Version", '<>%1', '');
+                    PageActions.CancelAppUpdate(EnvironmentApp);
+                    CurrPage.Update(false);
                 end;
             }
         }
@@ -169,6 +182,9 @@ page 70804 "LH ACM Environment App"
                 actionref(UninstallSelectedApps_Promoted; UninstallSelectedApps)
                 {
                 }
+                actionref(CancelAppUpdate_Promoted; CancelAppUpdate)
+                {
+                }
             }
             group(Category_Category4)
             {
@@ -180,4 +196,7 @@ page 70804 "LH ACM Environment App"
             }
         }
     }
+
+    var
+        PageActions: Codeunit "LH ACM Page Actions";
 }

@@ -158,6 +158,18 @@ report 70800 "LH ACM Execute Operation"
                         Caption = 'Install/Update Dependencies';
                     }
                 }
+                group(CancelAppUpdateOptions)
+                {
+                    Caption = 'Cancel App Update Options';
+                    Visible = OperationType = OperationType::"Cancel App Update";
+                    field(ScheduledOperationId; OperationId)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Scheduled Operation ID';
+                        InstructionalText = 'Specify the ID of the scheduled update operation to cancel. Leave this blank to let the system determine this.';
+                        ToolTip = 'Specify the ID of the scheduled update operation to cancel. Leave this blank to let the system determine this if the update was scheduled from Business Central.';
+                    }
+                }
 
                 group(CopyEnvironmentOptions)
                 {
@@ -173,23 +185,6 @@ report 70800 "LH ACM Execute Operation"
                     {
                         ApplicationArea = All;
                         Caption = 'Environment Type';
-                    }
-                }
-
-                group(UpgradeEnvironmentOptions)
-                {
-                    Caption = 'Upgrade Environment Options';
-                    Visible = OperationType = OperationType::"Upgrade Environment";
-
-                    field(ScheduledDateTime; ScheduledDateTime)
-                    {
-                        ApplicationArea = All;
-                        Caption = 'Scheduled Date Time';
-                    }
-                    field(IgnoreUpgradeWindow; IgnoreUpgradeWindow)
-                    {
-                        ApplicationArea = All;
-                        Caption = 'Ignore Upgrade Window';
                     }
                 }
 
@@ -234,6 +229,70 @@ report 70800 "LH ACM Execute Operation"
                     }
                 }
 
+                group(RecoverEnvironmentOptions)
+                {
+                    Caption = 'Recover Environment Options';
+                    Visible = OperationType = OperationType::"Recover Environment";
+                    InstructionalText = 'This operation will attempt to recover a deleted environment within the retention period.';
+                }
+                group(SetEnvironmentVersion)
+                {
+                    Caption = 'Set Environment Version Options';
+                    Visible = OperationType = OperationType::"Set Upgrade Values";
+
+                    field(TargetVersion; TargetVersion)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Target Version';
+                        InstructionalText = '26.3 or 27.0 etc. Leave empty to set to latest available version.';
+                    }
+                    field(SetEnvtargetScheduledDateTime; ScheduledDateTime)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Scheduled Date Time';
+                    }
+                    field(UseEnvironmentUpdateWindow; UseEnvironmentUpdateWindow)
+                    {
+                        ApplicationArea = All;
+                        ToolTip = 'Specifies whether the update window set for the environment may be ignored for this update';
+                        Caption = 'Use Environment Update Window';
+                    }
+                }
+
+                group(SetUpdateSettingsOptions)
+                {
+                    Caption = 'Set Update Settings Options';
+                    Visible = OperationType = OperationType::"Set Update Settings";
+
+                    field(PreferredStartTime; StartTime)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Preferred Start Time';
+                    }
+                    field(PreferredEndTime; EndTime)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Preferred End Time';
+                    }
+                }
+                group(SetUpdateDateOptions)
+                {
+                    Caption = 'Set Update Date Options';
+                    Visible = OperationType = OperationType::"Reschedule Upgrade";
+
+                    field(RunOn; ScheduledDateTime)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Run On';
+                        ToolTip = 'Sets the date that the upgrade should be run on';
+                    }
+                    field(IgnoreUpgradeWindow; IgnoreUpgradeWindow)
+                    {
+                        ApplicationArea = All;
+                        Caption = 'Ignore Upgrade Window';
+                        ToolTip = 'Specifies if the upgrade window for the environment should be respected.';
+                    }
+                }
                 group(ExecutionOptions)
                 {
                     Caption = 'Execution';
@@ -281,22 +340,105 @@ report 70800 "LH ACM Execute Operation"
         RestorePointHour: Integer;
         RestorePointMinute: Integer;
         ScheduledDateTime: DateTime;
+        PreferredEndTime: DateTime;
+        StartTime: Time;
+        EndTime: Time;
         OperationType: Enum "LH ACM Operation";
         ConfirmDeleteLbl: Label 'WARNING: This will permanently delete the selected environments!';
         EnvironmentType: Option Sandbox,Production;
         LanguageId: Text[20];
         TargetVersion: Text[50];
         TargetEnvironmentName: Text[100];
+        CancelAppParams: Boolean;
+        OperationId: Text;
+        SetTargetVersionParams: Boolean;
+        SetUpdateSettingsParams: Boolean;
+        SetUpdateDateParams: Boolean;
+        RecoverEnvironmentParams: Boolean;
 
     local procedure UpdateRequestPageVisibility()
     begin
         UpgradeAppParams := OperationType = OperationType::"Update App";
         InstallAppParams := OperationType = OperationType::"Install App";
         UninstallAppParams := OperationType = OperationType::"Uninstall App";
+        CancelAppParams := OperationType = OperationType::"Cancel App Update";
         CopyEnvParams := OperationType = OperationType::"Copy Environment";
-        UpgradeEnvParams := (OperationType = OperationType::"Upgrade Environment") or (OperationType = OperationType::"Reschedule Update");
         RestoreEnvParams := OperationType = OperationType::"Restore Environment";
         DeleteEnvParams := OperationType = OperationType::"Delete Environment";
+        SetTargetVersionParams := OperationType = OperationType::"Set Upgrade Values";
+        SetUpdateSettingsParams := OperationType = OperationType::"Set Update Settings";
+        SetUpdateDateParams := OperationType = OperationType::"Reschedule Upgrade";
+        RecoverEnvironmentParams := OperationType = OperationType::"Recover Environment";
+    end;
+
+    local procedure CreateEnvironmentActionLogEntry()
+    var
+        ActionLog: Record "LH ACM Action Log";
+        ActionLogMgr: Codeunit "LH ACM Action Log Manager";
+    begin
+        ActionLog.Init();
+        ActionLog."Tenant ID" := CustomerEnvironment."Tenant ID";
+        ActionLog."Environment Type" := CustomerEnvironment."Environment Type";
+        ActionLog."Environment Name" := CustomerEnvironment."Environment Name";
+        ActionLog.Operation := OperationType;
+        ActionLog."Created Date Time" := CurrentDateTime;
+        ActionLog."Created By" := UserId;
+        ActionLog.Status := ActionLog.Status::Pending;
+        ActionLog.Insert(true);
+
+        CustomerEnvironment.CalcFields("Available Update Version");
+
+        case OperationType of
+            OperationType::"Copy Environment":
+                begin
+                    ActionLog.SetParameter('environmentName', TargetEnvironmentName);
+                    ActionLog.SetParameter('type', Format(EnvironmentType));
+                end;
+            OperationType::"Delete Environment":
+                begin
+                    // No additional parameters needed
+                end;
+            OperationType::"Restore Environment":
+                begin
+                    if RestorePointDateTime = 0DT then
+                        Error('Restore Point Date Time is required for restoring an environment');
+                    ActionLog.SetParameter('environmentType', Format(EnvironmentType));
+                    ActionLog.SetParameter('environmentName', TargetEnvironmentName);
+                    ActionLog.SetParameter('pointInTime', Format(RestorePointDateTime, 0, 9));
+                end;
+            OperationType::"Recover Environment":
+                begin
+                    // No additional parameters needed
+                end;
+            OperationType::"Set Update Settings":
+                begin
+                    ActionLog.SetParameter('preferredStartTime', Format(StartTime));
+                    ActionLog.SetParameter('preferredEndTime', Format(EndTime));
+                    ActionLog.SetParameter('timeZoneId', CustomerEnvironment."Time Zone Id");
+                end;
+            OperationType::"Set Upgrade Values":
+                begin
+                    if TargetVersion <> '' then
+                        ActionLog.SetParameter('targetVersion', TargetVersion)
+                    else
+                        ActionLog.SetParameter('targetVersion', CustomerEnvironment."Available Update Version");
+
+                    ActionLog.SetParameter('targetVersionType', 'GA');
+                    ActionLog.SetParameter('selectedDateTime', Format(ScheduledDateTime, 0, 9));
+                    ActionLog.SetParameter('ignoreUpdateWindow', Format(not UseEnvironmentUpdateWindow));
+                end;
+            OperationType::"Reschedule Upgrade":
+                begin
+                    ActionLog.SetParameter('runOn', Format(ScheduledDateTime, 0, 9));
+                    ActionLog.SetParameter('ignoreUpgradeWindow', Format(IgnoreUpgradeWindow));
+                end;
+        end;
+
+        ActionLog.Modify(true);
+        Commit();
+
+        if ExecuteImmediately then
+            ActionLogMgr.ExecuteActionLog(ActionLog);
     end;
 
     local procedure CreateAppActionLogEntry()
@@ -343,57 +485,9 @@ report 70800 "LH ACM Execute Operation"
                     ActionLog.SetParameter('allowPreviewVersion', Format(AllowPreviewVersion));
                     ActionLog.SetParameter('installOrUpdateNeededDependencies', Format(InstallOrUpdateDependencies));
                 end;
-        end;
-
-        ActionLog.Modify(true);
-        Commit();
-
-        if ExecuteImmediately then
-            ActionLogMgr.ExecuteActionLog(ActionLog);
-    end;
-
-    local procedure CreateEnvironmentActionLogEntry()
-    var
-        ActionLog: Record "LH ACM Action Log";
-        ActionLogMgr: Codeunit "LH ACM Action Log Manager";
-    begin
-        ActionLog.Init();
-        ActionLog."Tenant ID" := CustomerEnvironment."Tenant ID";
-        ActionLog."Environment Type" := CustomerEnvironment."Environment Type";
-        ActionLog."Environment Name" := CustomerEnvironment."Environment Name";
-        ActionLog.Operation := OperationType;
-        ActionLog."Created Date Time" := CurrentDateTime;
-        ActionLog."Created By" := UserId;
-        ActionLog.Status := ActionLog.Status::Pending;
-        ActionLog.Insert(true);
-
-        case OperationType of
-            OperationType::"Copy Environment":
+            OperationType::"Cancel App Update":
                 begin
-                    ActionLog.SetParameter('environmentName', TargetEnvironmentName);
-                    ActionLog.SetParameter('type', Format(EnvironmentType));
-                end;
-            OperationType::"Upgrade Environment":
-                begin
-                    ActionLog.SetParameter('scheduledDateTime', Format(ScheduledDateTime, 0, 9));
-                    ActionLog.SetParameter('ignoreUpgradeWindow', Format(IgnoreUpgradeWindow));
-                end;
-            OperationType::"Delete Environment":
-                begin
-                    // No additional parameters needed
-                end;
-            OperationType::"Restore Environment":
-                begin
-                    if RestorePointDateTime = 0DT then
-                        Error('Restore Point Date Time is required for restoring an environment');
-                    ActionLog.SetParameter('environmentType', Format(EnvironmentType));
-                    ActionLog.SetParameter('environmentName', TargetEnvironmentName);
-                    ActionLog.SetParameter('pointInTime', Format(RestorePointDateTime, 0, 9));
-                end;
-            OperationType::"Reschedule Update":
-                begin
-                    ActionLog.SetParameter('scheduledDateTime', Format(ScheduledDateTime, 0, 9));
-                    ActionLog.SetParameter('ignoreUpgradeWindow', Format(IgnoreUpgradeWindow));
+                    ActionLog.SetParameter('scheduledOperationId', GetLastUpdateOperationId(EnvironmentApp."Tenant ID", EnvironmentApp."Environment Name", EnvironmentApp."App ID"));
                 end;
         end;
 
@@ -420,5 +514,19 @@ report 70800 "LH ACM Execute Operation"
         if DateTimeDialog.RunModal() = ACTION::OK then
             NewDateTime := DateTimeDialog.GetDateTime();
         exit(NewDateTime);
+    end;
+
+    local procedure GetLastUpdateOperationId(TenantID: Text[50]; EnvironmentName: Text[100]; AppID: Text[50]): Text
+    var
+        ActionLog: Record "LH ACM Action Log";
+    begin
+        ActionLog.SetRange("Tenant ID", TenantID);
+        ActionLog.SetRange("Environment Name", EnvironmentName);
+        ActionLog.SetRange("App Id", AppID);
+        ActionLog.SetRange(Operation, OperationType::"Update App");
+        ActionLog.SetFilter("Operation Status", '%1|%2', ActionLog."Operation Status"::Scheduled, ActionLog."Operation Status"::Running);
+        if ActionLog.FindLast() then
+            exit(ActionLog."Operation Id");
+        exit('');
     end;
 }

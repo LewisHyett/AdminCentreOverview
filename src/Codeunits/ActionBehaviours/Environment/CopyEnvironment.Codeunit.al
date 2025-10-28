@@ -28,13 +28,38 @@ codeunit 70809 "LH ACM Copy Environment" implements "LH ACM Operation"
 
     procedure Validate(var ActionLog: Record "LH ACM Action Log"): Boolean
     begin
-        if ActionLog."Tenant ID" = '' then
-            Error('Tenant ID is required.');
+        if ActionLog."Tenant ID" = '' then begin
+            ActionLog.Status := ActionLog.Status::Failed;
+            ActionLog."Error Message" := 'Tenant ID is required.';
+            ActionLog.Modify(true);
+            exit(false);
+        end;
 
-        if ActionLog."Environment Name" = '' then
-            Error('Environment Name is required.');
+        if ActionLog."Environment Name" = '' then begin
+            ActionLog.Status := ActionLog.Status::Failed;
+            ActionLog."Error Message" := 'Environment Name is required.';
+            ActionLog.Modify(true);
+            exit(false);
+        end;
 
         exit(true);
+    end;
+
+    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
+    var
+        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Queue";
+    begin
+        ActionLogOppScan.PollEnvironment(ActionLog);
+    end;
+
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        CustomerEnvironment: Record "LH ACM Customer Environment";
+        JsonObject: JsonObject;
+        ParametersJsonObject: JsonObject;
+        JsonToken: JsonToken;
+    begin
+        // Nothing to do besides refresh environments?
     end;
 
     local procedure GetDefaultErrorMessage(): Text
@@ -42,10 +67,4 @@ codeunit 70809 "LH ACM Copy Environment" implements "LH ACM Operation"
         exit('Failed to copy environment');
     end;
 
-    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
-    var
-        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Scan";
-    begin
-        ActionLogOppScan.PollEnvironment(ActionLog);
-    end;
 }

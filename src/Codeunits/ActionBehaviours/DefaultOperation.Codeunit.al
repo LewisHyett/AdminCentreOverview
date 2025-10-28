@@ -51,4 +51,9 @@ codeunit 70807 "LH ACM Default Operation" implements "LH ACM Operation"
         ActionLog.Modify();
         exit(false);
     end;
+
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    begin
+
+    end;
 }

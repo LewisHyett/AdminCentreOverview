@@ -34,9 +34,19 @@ codeunit 70811 "LH ACM Restore Environment" implements "LH ACM Operation"
 
     procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
     var
-        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Scan";
+        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Queue";
     begin
         ActionLogOppScan.PollEnvironment(ActionLog);
+    end;
+
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        CustomerEnvironment: Record "LH ACM Customer Environment";
+        JsonObject: JsonObject;
+        ParametersJsonObject: JsonObject;
+        JsonToken: JsonToken;
+    begin
+        // Nothing to do besides refresh environments?
     end;
 
     local procedure GetDefaultErrorMessage(): Text

@@ -66,6 +66,23 @@ table 70800 "LH ACM Customer Tenant"
         {
             ToolTip = 'Indicates whether the used storage capacity exceeds the total capacity allowed for this tenant.';
         }
+        field(14; "API Access Status"; Enum "LH ACM API Access Status")
+        {
+            Caption = 'API Access Status';
+        }
+        field(15; "Next API Access Check"; DateTime)
+        {
+            Caption = 'Next API Access Check';
+        }
+        field(16; "Access Token"; Blob)
+        {
+            Caption = 'Access Token';
+            DataClassification = EndUserPseudonymousIdentifiers;
+        }
+        field(17; "Token Expiry"; DateTime)
+        {
+            Caption = 'Token Expiry';
+        }
     }
 
     keys
@@ -109,5 +126,33 @@ table 70800 "LH ACM Customer Tenant"
     begin
         CalcFields("Used Capacity (GB)");
         "Is Over Capacity" := "Used Capacity (GB)" > "Total Capacity Allowed (GB)";
+    end;
+
+    procedure GetAccessToken(): Text
+    var
+        GetAccessTokenCU: Codeunit "LH ACM Get Accesss Token";
+    begin
+        exit(GetAccessTokenCU.GetAccessToken(Rec."Tenant ID"));
+    end;
+
+    procedure RefreshAccessToken(): Text
+    var
+        GetAccessTokenCU: Codeunit "LH ACM Get Accesss Token";
+    begin
+        exit(GetAccessTokenCU.RefreshToken(Rec));
+    end;
+
+    procedure ClearAccessToken()
+    var
+        GetAccessTokenCU: Codeunit "LH ACM Get Accesss Token";
+    begin
+        GetAccessTokenCU.ClearToken(Rec);
+    end;
+
+    procedure GetTokenInfo(): Text
+    var
+        GetAccessTokenCU: Codeunit "LH ACM Get Accesss Token";
+    begin
+        exit(GetAccessTokenCU.GetTokenInfo(Rec));
     end;
 }

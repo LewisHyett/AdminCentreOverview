@@ -1,0 +1,73 @@
+codeunit 70808 "LH ACM Set Update Settings" implements "LH ACM Operation"
+{
+    procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject
+    var
+        RequestBody: JsonObject;
+    begin
+        RequestBody.Add('preferredStartTime', ActionLog.GetParameter('preferredStartTime'));
+        RequestBody.Add('preferredEndTime', ActionLog.GetParameter('preferredEndTime'));
+        RequestBody.Add('timeZoneId', ActionLog.GetParameter('timeZoneId'));
+        exit(RequestBody);
+    end;
+
+    procedure Execute(var ActionLog: Record "LH ACM Action Log"): Boolean
+    var
+        AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
+        DefaultOperation: Codeunit "LH ACM Default Operation";
+        RequestBody: JsonObject;
+        Response: Text;
+    begin
+        ActionLog.Status := ActionLog.Status::"In Progress";
+        ActionLog.Modify();
+        Commit();
+
+        RequestBody := BuildRequestBody(ActionLog);
+        ActionLog.SetRequestBody(RequestBody);
+        Response := AdminCentreAPI.SetUpdateSettings(ActionLog."Tenant ID", ActionLog."Environment Name", RequestBody);
+        exit(DefaultOperation.InitialiseOperation(Response, ActionLog, GetDefaultErrorMessage()));
+    end;
+
+    procedure Validate(var ActionLog: Record "LH ACM Action Log"): Boolean
+    begin
+        exit(true);
+    end;
+
+    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
+    var
+        ActionLogOppScan: Codeunit "LH ACM Action Log Opp Queue";
+    begin
+        ActionLogOppScan.PollEnvironment(ActionLog);
+    end;
+
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        CustomerEnvironment: Record "LH ACM Customer Environment";
+        JsonObject: JsonObject;
+        ParametersJsonObject: JsonObject;
+        JsonToken: JsonToken;
+    begin
+        if ActionLog.Status <> ActionLog.Status::Completed then
+            exit;
+
+        if not CustomerEnvironment.Get(ActionLog."Tenant ID", ActionLog."Environment Type", ActionLog."Environment Name") then
+            exit;
+
+        JsonObject.ReadFrom(Response);
+        ParametersJsonObject := JsonObject.GetObject('parameters', true);
+        if ParametersJsonObject.Keys().Count = 0 then
+            exit;
+
+        CustomerEnvironment."Preferred Start Time" := ParametersJsonObject.GetTime('newMaintenanceWindowStartClockTime', false);
+        CustomerEnvironment."Preferred End Time" := ParametersJsonObject.GetTime('newMaintenanceWindowEndClockTime', false);
+        CustomerEnvironment."Time Zone ID" := ParametersJsonObject.GetText('newTimeZoneId', false);
+
+        CustomerEnvironment.Modify();
+    end;
+
+    local procedure GetDefaultErrorMessage(): Text
+    begin
+        exit('Failed to set Update Settings');
+    end;
+
+
+}

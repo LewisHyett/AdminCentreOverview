@@ -1,4 +1,4 @@
-codeunit 70806 "LH ACM Action Log Opp Scan"
+codeunit 70806 "LH ACM Action Log Opp Queue"
 {
     trigger OnRun()
     begin
@@ -88,5 +88,7 @@ codeunit 70806 "LH ACM Action Log Opp Scan"
                 end;
         end;
         ActionLog.Modify(true);
+
+        ActionLog.GetImplementation().HandleSuccessUpdate(ActionLog, Result);
     end;
 }

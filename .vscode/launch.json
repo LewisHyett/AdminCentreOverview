@@ -6,7 +6,7 @@
             "type": "al",
             "request": "launch",
             "environmentType": "OnPrem",
-            "server": "http://tesip",
+            "server": "http://acm",
             "serverInstance": "BC",
             "authentication": "UserPassword",
             "startupObjectId": 70800,

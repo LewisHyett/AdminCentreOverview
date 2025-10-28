@@ -74,4 +74,19 @@ codeunit 70821 "LH ACM Install App Operation" implements "LH ACM Operation"
     procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
     begin
     end;
+
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        CustomerEnvironment: Record "LH ACM Customer Environment";
+        JsonObject: JsonObject;
+        ParametersJsonObject: JsonObject;
+        JsonToken: JsonToken;
+    begin
+        if not CustomerEnvironment.Get(ActionLog."Tenant ID", ActionLog."Environment Type", ActionLog."Environment Name") then
+            exit;
+
+        CustomerEnvironment.GetInstalledApps();
+    end;
+
+
 }

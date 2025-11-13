@@ -8,27 +8,33 @@ table 70805 "LH ACM Action Log"
         field(1; "Entry No."; Integer)
         {
             AutoIncrement = true;
+            Editable = false;
         }
         field(2; "Tenant ID"; Text[50])
         {
             TableRelation = "LH ACM Customer Tenant"."Tenant ID";
+            Editable = false;
         }
         field(3; "Environment Name"; Text[50])
         {
             TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant ID"));
+            Editable = false;
         }
         field(4; "Operation Record Type"; Option)
         {
             OptionMembers = Environment,App;
+            Editable = false;
         }
         field(5; Operation; Enum "LH ACM Operation")
         {
+            Editable = false;
         }
         field(6; Status; Enum "LH ACM Action Status")
         {
         }
         field(7; "App Id"; Text[50])
         {
+            Editable = false;
         }
         field(10; "Request Body"; Blob)
         {
@@ -45,31 +51,42 @@ table 70805 "LH ACM Action Log"
         field(13; "Error Message"; Text[300])
         {
             Caption = 'Error Message';
+            Editable = false;
         }
         field(14; "Created Date Time"; DateTime)
         {
             Caption = 'Created Date Time';
+            Editable = false;
         }
         field(15; "Completed Date Time"; DateTime)
         {
             Caption = 'Completed Date Time';
+            Editable = false;
         }
         field(16; "Created By"; Code[50])
         {
             Caption = 'Created By';
             DataClassification = EndUserIdentifiableInformation;
+            Editable = false;
         }
         field(17; "Operation Id"; Text[50])
         {
+            Editable = false;
         }
         field(18; "App Name"; Text[50])
         {
+            Editable = false;
         }
         field(19; "Operation Status"; Enum "LH ACM Operation Status")
         {
         }
         field(20; "Environment Type"; Text[20])
         {
+            Editable = false;
+        }
+        field(21; Description; Text[250])
+        {
+            Editable = false;
         }
 
     }
@@ -185,5 +202,10 @@ table 70805 "LH ACM Action Log"
     procedure PollOperation()
     begin
         Rec.GetImplementation().PollOperation(Rec);
+    end;
+
+    procedure SetDescription()
+    begin
+        Rec.Description := Rec.GetImplementation().GetDescription(Rec);
     end;
 }

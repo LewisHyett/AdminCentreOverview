@@ -55,6 +55,10 @@ codeunit 70810 "LH ACM Delete Environment" implements "LH ACM Operation"
         // Nothing to do besides refresh environments?
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    begin
+        exit(StrSubstNo('Deleting environment %1', ActionLog."Environment Name"));
+    end;
 
     local procedure GetDefaultErrorMessage(): Text
     begin

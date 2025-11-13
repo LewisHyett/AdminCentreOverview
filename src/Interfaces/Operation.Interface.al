@@ -15,8 +15,13 @@ interface "LH ACM Operation"
     /// </summary>
     procedure Validate(var ActionLog: Record "LH ACM Action Log"): Boolean;
 
-    procedure PollOperation(var ActionLog: Record "LH ACM Action Log")
+    procedure PollOperation(var ActionLog: Record "LH ACM Action Log");
 
-    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text);
+
+    /// <summary>
+    /// Returns a friendly description of the operation
+    /// </summary>
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250];
 
 }

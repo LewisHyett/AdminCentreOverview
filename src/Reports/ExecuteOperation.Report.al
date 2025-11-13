@@ -434,6 +434,7 @@ report 70800 "LH ACM Execute Operation"
                 end;
         end;
 
+        ActionLog.SetDescription();
         ActionLog.Modify(true);
         Commit();
 
@@ -491,6 +492,7 @@ report 70800 "LH ACM Execute Operation"
                 end;
         end;
 
+        ActionLog.SetDescription();
         ActionLog.Modify(true);
         Commit();
 

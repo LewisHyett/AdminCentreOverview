@@ -56,4 +56,9 @@ codeunit 70807 "LH ACM Default Operation" implements "LH ACM Operation"
     begin
 
     end;
+
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    begin
+        exit(Format(ActionLog.Operation));
+    end;
 }

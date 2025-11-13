@@ -26,7 +26,7 @@ table 70801 "LH ACM Customer Environment"
         field(6; "Ring Name"; Text[50])
         {
         }
-        field(7; "Version"; Text[20])
+        field(7; Version; Text[20])
         {
         }
         field(8; "Grace Period Start Date"; DateTime)
@@ -78,6 +78,16 @@ table 70801 "LH ACM Customer Environment"
         field(20; "Current Upgrade Version"; Text[20])
         {
             ToolTip = 'The version to which the environment is currently set to upgrade to.';
+        }
+        field(21; "Operation In Progress"; Boolean)
+        {
+            Editable = false;
+            FieldClass = FlowField;
+            CalcFormula = exist("LH ACM Action Log" where(
+                "Tenant ID" = field("Tenant ID"),
+                "Environment Type" = field("Environment Type"),
+                "Environment Name" = field("Environment Name"),
+                "Operation Status" = filter(Scheduled | Running)));
         }
         field(100; Apps; Integer)
         {

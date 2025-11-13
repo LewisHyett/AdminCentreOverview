@@ -82,6 +82,14 @@ codeunit 70812 "LH ACM Set Environment Version" implements "LH ACM Operation"
         CustomerEnvironment.Modify(true);
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    var
+        TargetVersion: Text;
+    begin
+        TargetVersion := ActionLog.GetParameter('targetVersion');
+        exit(StrSubstNo('Scheduling %1 upgrade to version %2', ActionLog."Environment Name", TargetVersion));
+    end;
+
     local procedure GetDefaultErrorMessage(): Text
     begin
         exit('Failed to set target update version');

@@ -62,7 +62,7 @@ table 70804 "LH ACM Admin Centre Overview"
         {
             Editable = false;
             FieldClass = FlowField;
-            CalcFormula = Lookup("LH ACM Customer Environment"."Version" where("Tenant ID" = field("Tenant ID"), "Environment Type" = field("Environment Type"), "Environment Name" = field("Environment Name")));
+            CalcFormula = Lookup("LH ACM Customer Environment".Version where("Tenant ID" = field("Tenant ID"), "Environment Type" = field("Environment Type"), "Environment Name" = field("Environment Name")));
         }
         field(14; "App Update Version"; Text[30])
         {
@@ -87,6 +87,16 @@ table 70804 "LH ACM Admin Centre Overview"
             Editable = false;
             FieldClass = FlowField;
             CalcFormula = lookup("LH ACM Customer Environment"."Current Upgrade Version" where("Tenant ID" = field("Tenant ID"), "Environment Type" = field("Environment Type"), "Environment Name" = field("Environment Name")));
+        }
+        field(18; "Operation In Progress"; Boolean)
+        {
+            Editable = false;
+            FieldClass = FlowField;
+            CalcFormula = exist("LH ACM Action Log" where(
+                "Tenant ID" = field("Tenant ID"),
+                "Environment Type" = field("Environment Type"),
+                "Environment Name" = field("Environment Name"),
+                "Operation Status" = filter(Scheduled | Running)));
         }
     }
 

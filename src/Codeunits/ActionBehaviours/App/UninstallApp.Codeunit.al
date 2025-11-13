@@ -83,4 +83,9 @@ codeunit 70822 "LH ACM Uninstall App Operation" implements "LH ACM Operation"
         EnvironmentApp.Delete(true);
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    begin
+        exit(StrSubstNo('Uninstalling %1', ActionLog."App Name"));
+    end;
+
 }

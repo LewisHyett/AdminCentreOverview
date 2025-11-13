@@ -88,5 +88,17 @@ codeunit 70821 "LH ACM Install App Operation" implements "LH ACM Operation"
         CustomerEnvironment.GetInstalledApps();
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    var
+        TargetVersion: Text;
+        DescriptionText: Text[250];
+    begin
+        TargetVersion := ActionLog.GetParameter('targetVersion');
+        if TargetVersion <> '' then
+            DescriptionText := StrSubstNo('Installing %1 version %2', ActionLog."App Name", TargetVersion)
+        else
+            DescriptionText := StrSubstNo('Installing %1 (latest version)', ActionLog."App Name");
+        exit(DescriptionText);
+    end;
 
 }

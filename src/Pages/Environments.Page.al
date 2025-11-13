@@ -35,7 +35,7 @@ page 70803 "LH ACM Customer Environments"
                 {
                     Visible = false;
                 }
-                field("Version"; Rec."Version")
+                field("Version"; Rec.Version)
                 {
                 }
                 field("Available Update Version"; Rec."Available Update Version")

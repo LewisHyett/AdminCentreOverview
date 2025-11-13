@@ -55,6 +55,11 @@ codeunit 70816 "LH ACM Recover Environment" implements "LH ACM Operation"
         // Nothing to do besides refresh environments?
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    begin
+        exit(StrSubstNo('Recovering deleted environment %1', ActionLog."Environment Name"));
+    end;
+
     local procedure GetDefaultErrorMessage(): Text
     begin
         exit('Failed to restore environment');

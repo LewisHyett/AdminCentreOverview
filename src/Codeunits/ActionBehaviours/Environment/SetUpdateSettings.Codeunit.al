@@ -64,10 +64,14 @@ codeunit 70808 "LH ACM Set Update Settings" implements "LH ACM Operation"
         CustomerEnvironment.Modify();
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    begin
+        exit(StrSubstNo('Setting update window for %1', ActionLog."Environment Name"));
+    end;
+
     local procedure GetDefaultErrorMessage(): Text
     begin
         exit('Failed to set Update Settings');
     end;
-
 
 }

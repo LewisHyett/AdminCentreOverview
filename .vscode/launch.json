@@ -2,6 +2,22 @@
     "version": "0.2.0",
     "configurations": [        
         {
+            "name": "Publish: Microsoft cloud sandbox",
+            "type": "al",
+            "request": "launch",
+            "environmentType": "Sandbox",
+            "environmentName": "ACM",
+            "startupObjectId": 22,
+            "breakOnError": "All",
+            "breakOnRecordWrite": "None",
+            "launchBrowser": true,
+            "enableSqlInformationDebugger": true,
+            "enableLongRunningSqlStatements": true,
+            "longRunningSqlStatementsThreshold": 500,
+            "numberOfSqlStatements": 10,
+            "tenant": "72bed9e4-a1eb-4098-81b2-54ee0e71bba6"
+        },
+        {
             "name": "Publish: Your own server",
             "type": "al",
             "request": "launch",

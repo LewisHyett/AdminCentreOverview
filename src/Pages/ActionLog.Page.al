@@ -6,7 +6,6 @@ page 70806 "LH ACM Action Log"
     SourceTable = "LH ACM Action Log";
     UsageCategory = Administration;
     InsertAllowed = false;
-    ModifyAllowed = false;
     SourceTableView = sorting("Entry No.") order(Descending);
 
     layout
@@ -24,6 +23,10 @@ page 70806 "LH ACM Action Log"
                 }
                 field(Operation; Rec.Operation)
                 {
+                }
+                field(Description; Rec.Description)
+                {
+
                 }
                 field("Tenant ID"; Rec."Tenant ID")
                 {

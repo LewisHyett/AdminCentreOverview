@@ -106,4 +106,17 @@ codeunit 70823 "LH ACM Update App Operation" implements "LH ACM Operation"
         AppUpdate.DeleteAll(true);
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    var
+        TargetVersion: Text;
+        DescriptionText: Text[250];
+    begin
+        TargetVersion := ActionLog.GetParameter('targetVersion');
+        if TargetVersion <> '' then
+            DescriptionText := StrSubstNo('Updating %1 to version %2', ActionLog."App Name", TargetVersion)
+        else
+            DescriptionText := StrSubstNo('Updating %1', ActionLog."App Name");
+        exit(DescriptionText);
+    end;
+
 }

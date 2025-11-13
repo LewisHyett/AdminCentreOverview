@@ -56,4 +56,9 @@ codeunit 70805 "LH ACM Ccl. App Update Op." implements "LH ACM Operation"
         // No additional handling required on success
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    begin
+        exit(StrSubstNo('Cancelling scheduled update for %1', ActionLog."App Name"));
+    end;
+
 }

@@ -66,6 +66,11 @@ codeunit 70814 "LH ACM Reschedule Upg. Date" implements "LH ACM Operation"
         CustomerEnvironment.Modify(true);
     end;
 
+    procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    begin
+        exit(StrSubstNo('Rescheduling %1 upgrade', ActionLog."Environment Name"));
+    end;
+
     local procedure GetDefaultErrorMessage(): Text
     begin
         exit('Failed to set Update Settings');

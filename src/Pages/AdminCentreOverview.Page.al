@@ -74,6 +74,11 @@ page 70805 "LH ACM Admin Centre Overview"
                     StyleExpr = StyleExpr;
                     HideValue = HideEnvField;
                 }
+                field("Operation In Progress"; Rec."Operation In Progress")
+                {
+                    StyleExpr = StyleExpr;
+                    HideValue = HideEnvField;
+                }
                 field("App Name"; Rec."App Name")
                 {
                     StyleExpr = StyleExpr;

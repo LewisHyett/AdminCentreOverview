@@ -1,19 +1,18 @@
 page 70809 "LH ACM Environments API"
 {
+    AboutText = 'Managed Customer Tenant Environments';
     APIGroup = 'acm';
     APIPublisher = 'lh';
     APIVersion = 'v1.0';
     ApplicationArea = All;
-    EntityName = 'tenantEnvironment';
-    EntitySetName = 'tenantEnvironments';
-    EntitySetCaption = 'Tenant Environments';
-    EntityCaption = 'Tenant Environment';
+    EntityCaption = 'Customer Environment';
+    EntityName = 'customerEnvironment';
+    EntitySetCaption = 'Customer Environments';
+    EntitySetName = 'customerEnvironments';
     InsertAllowed = false;
     ODataKeyFields = SystemId;
     PageType = API;
     SourceTable = "LH ACM Customer Environment";
-
-    AboutText = 'Managed Customer Tenant Environments';
 
     layout
     {
@@ -21,9 +20,8 @@ page 70809 "LH ACM Environments API"
         {
             repeater(GroupName)
             {
-                field(systemId; Rec.systemId)
+                field(systemId; Rec.SystemId)
                 {
-
                 }
                 field(tenantID; Rec."Tenant ID")
                 {
@@ -41,9 +39,8 @@ page 70809 "LH ACM Environments API"
                 {
                     Caption = 'Environment Name';
                 }
-                field(name; Rec.Name)
+                field(internalName; Rec.Name)
                 {
-                    Caption = 'Name';
                 }
                 field(status; Rec.Status)
                 {
@@ -116,4 +113,28 @@ page 70809 "LH ACM Environments API"
             }
         }
     }
+
+    [ServiceEnabled]
+    [Scope('Cloud')]
+    procedure CopyEnvironment(var ActionContext: WebServiceActionContext)
+    var
+        ActionLog: Record "LH ACM Action Log";
+        Environment: Record "LH ACM Customer Environment";
+        ActionLogMgr: Codeunit "LH ACM Action Log Manager";
+        Operation: Interface "LH ACM Operation";
+    begin
+        Environment.GetBySystemId(Rec.SystemId);
+        Environment.CalcFields(Environment."Available Update Version");
+        Operation := Enum::"LH ACM Operation"::"Copy Environment";
+        Operation.InitializeActionLog(Environment."Tenant ID", Environment."Environment Type", Environment."Environment Name", Enum::"LH ACM Operation"::"Copy Environment", '', ActionLog);
+        ActionLog.SetParameter('environmentName', Environment."Environment Name" + '_Copy');
+        ActionLog.SetParameter('type', Environment."Environment Type");
+        ActionLog.SetDescription();
+        ActionLog.Modify(true);
+        ActionLogMgr.ExecuteActionLog(ActionLog);
+
+        ActionContext.SetObjectType(ObjectType::Page);
+        ActionContext.SetObjectId(Page::"LH ACM Action Log");
+        ActionContext.SetResultCode(WebServiceActionResultCode::Updated);
+    end;
 }

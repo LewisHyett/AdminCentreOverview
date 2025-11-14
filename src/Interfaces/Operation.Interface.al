@@ -1,6 +1,11 @@
 interface "LH ACM Operation"
 {
     /// <summary>
+    /// Initializes a new action log entry with common fields
+    /// </summary>
+    procedure InitializeActionLog(TenantId: Text[50]; EnvironmentType: Text[20]; EnvironmentName: Text[50]; OperationType: Enum "LH ACM Operation"; AppId: Text[50]; var ActionLog: Record "LH ACM Action Log");
+
+    /// <summary>
     /// Builds the JSON request body for the operation
     /// </summary>
     procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject;
@@ -23,5 +28,4 @@ interface "LH ACM Operation"
     /// Returns a friendly description of the operation
     /// </summary>
     procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250];
-
 }

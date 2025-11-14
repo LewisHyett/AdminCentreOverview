@@ -1,5 +1,17 @@
 codeunit 70823 "LH ACM Update App Operation" implements "LH ACM Operation"
 {
+    procedure InitializeActionLog(TenantId: Text[50]; EnvironmentType: Text[20]; EnvironmentName: Text[50]; OperationType: Enum "LH ACM Operation"; AppId: Text[50]; var ActionLog: Record "LH ACM Action Log")
+    var
+        DefaultOperation: Codeunit "LH ACM Default Operation";
+    begin
+        DefaultOperation.InitializeActionLog(TenantId, EnvironmentType, EnvironmentName, OperationType, AppId, ActionLog);
+    end;
+
+    procedure SetOperationParameters(var ActionLog: Record "LH ACM Action Log")
+    begin
+        // Parameters must be set externally: targetVersion, useEnvironmentUpdateWindow, allowPreviewVersion, installOrUpdateNeededDependencies
+    end;
+
     procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject
     var
         RequestBody: JsonObject;
@@ -85,8 +97,6 @@ codeunit 70823 "LH ACM Update App Operation" implements "LH ACM Operation"
         AppUpdate: Record "LH ACM App Update";
         EnvironmentApp: Record "LH ACM Environment App";
         JsonObject: JsonObject;
-        ParametersJsonObject: JsonObject;
-        JsonToken: JsonToken;
     begin
         if ActionLog.Status <> ActionLog.Status::Completed then
             exit;
@@ -118,5 +128,4 @@ codeunit 70823 "LH ACM Update App Operation" implements "LH ACM Operation"
             DescriptionText := StrSubstNo('Updating %1', ActionLog."App Name");
         exit(DescriptionText);
     end;
-
 }

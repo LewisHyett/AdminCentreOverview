@@ -12,18 +12,18 @@ table 70805 "LH ACM Action Log"
         }
         field(2; "Tenant ID"; Text[50])
         {
-            TableRelation = "LH ACM Customer Tenant"."Tenant ID";
             Editable = false;
+            TableRelation = "LH ACM Customer Tenant"."Tenant ID";
         }
         field(3; "Environment Name"; Text[50])
         {
-            TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant ID"));
             Editable = false;
+            TableRelation = "LH ACM Customer Environment"."Environment Name" where("Tenant ID" = field("Tenant ID"));
         }
         field(4; "Operation Record Type"; Option)
         {
-            OptionMembers = Environment,App;
             Editable = false;
+            OptionMembers = Environment,App;
         }
         field(5; Operation; Enum "LH ACM Operation")
         {
@@ -31,6 +31,11 @@ table 70805 "LH ACM Action Log"
         }
         field(6; Status; Enum "LH ACM Action Status")
         {
+            trigger OnValidate()
+            begin
+                if Status = Status::Completed then
+                    "Completed Date Time" := CurrentDateTime();
+            end;
         }
         field(7; "App Id"; Text[50])
         {
@@ -88,7 +93,6 @@ table 70805 "LH ACM Action Log"
         {
             Editable = false;
         }
-
     }
 
     keys

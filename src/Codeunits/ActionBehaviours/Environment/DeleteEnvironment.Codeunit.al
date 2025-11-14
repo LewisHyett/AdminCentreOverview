@@ -1,5 +1,17 @@
 codeunit 70810 "LH ACM Delete Environment" implements "LH ACM Operation"
 {
+    procedure InitializeActionLog(TenantId: Text[50]; EnvironmentType: Text[20]; EnvironmentName: Text[50]; OperationType: Enum "LH ACM Operation"; AppId: Text[50]; var ActionLog: Record "LH ACM Action Log")
+    var
+        DefaultOperation: Codeunit "LH ACM Default Operation";
+    begin
+        DefaultOperation.InitializeActionLog(TenantId, EnvironmentType, EnvironmentName, OperationType, AppId, ActionLog);
+    end;
+
+    procedure SetOperationParameters(var ActionLog: Record "LH ACM Action Log")
+    begin
+        // No additional parameters needed for delete
+    end;
+
     procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject
     begin
     end;
@@ -46,11 +58,6 @@ codeunit 70810 "LH ACM Delete Environment" implements "LH ACM Operation"
     end;
 
     procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
-    var
-        CustomerEnvironment: Record "LH ACM Customer Environment";
-        JsonObject: JsonObject;
-        ParametersJsonObject: JsonObject;
-        JsonToken: JsonToken;
     begin
         // Nothing to do besides refresh environments?
     end;

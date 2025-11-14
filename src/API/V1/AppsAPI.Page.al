@@ -4,15 +4,15 @@ page 70810 "LH ACM Apps API"
     APIPublisher = 'lh';
     APIVersion = 'v1.0';
     ApplicationArea = All;
-    EntityName = 'environmentApp';
-    EntitySetName = 'environmentApps';
-    EntitySetCaption = 'Environment Apps';
     EntityCaption = 'Environment App';
+    EntityName = 'environmentApp';
+    EntitySetCaption = 'Environment Apps';
+    EntitySetName = 'environmentApps';
+    Extensible = false;
     InsertAllowed = false;
     ODataKeyFields = SystemId;
     PageType = API;
     SourceTable = "LH ACM Environment App";
-    Extensible = false;
 
     layout
     {
@@ -20,9 +20,8 @@ page 70810 "LH ACM Apps API"
         {
             repeater(GroupName)
             {
-                field(systemId; Rec.systemId)
+                field(systemId; Rec.SystemId)
                 {
-
                 }
                 field(tenantID; Rec."Tenant ID")
                 {

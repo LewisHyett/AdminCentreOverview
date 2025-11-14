@@ -48,7 +48,7 @@ table 70806 "LH ACM Env. Update Schedule"
 
     keys
     {
-        key(Key1; "Tenant Id", "Environment Type", "Environment Name", "Target Version")
+        key(Key1; "Tenant Id", "Environment Type", "Environment Name", "Target Version", "Target Version Type")
         {
             Clustered = true;
         }

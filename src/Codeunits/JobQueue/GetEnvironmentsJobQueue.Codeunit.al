@@ -1,4 +1,4 @@
-codeunit 70830 "LH ACM Get Envs Job Queue"
+codeunit 70830 "LH ACM Get Cust. Data JQ"
 {
     TableNo = "Job Queue Entry";
 
@@ -11,15 +11,15 @@ codeunit 70830 "LH ACM Get Envs Job Queue"
     var
         CustomerTenant: Record "LH ACM Customer Tenant";
         GetEnvironments: Codeunit "LH ACM Get Environment";
-        ProcessedCount: Integer;
+        GetTenant: Codeunit "LH ACM Admin Tenant";
     begin
         CustomerTenant.SetRange("API Access Status", CustomerTenant."API Access Status"::Accessible);
         if not CustomerTenant.FindSet() then
             exit;
 
         repeat
+            GetTenant.GetTenantData(CustomerTenant);
             GetEnvironments.GetEnvironments(CustomerTenant);
-            ProcessedCount += 1;
             Commit();
         until CustomerTenant.Next() = 0;
     end;
@@ -29,13 +29,13 @@ codeunit 70830 "LH ACM Get Envs Job Queue"
         JobQueueEntry: Record "Job Queue Entry";
     begin
         JobQueueEntry.SetRange("Object Type to Run", JobQueueEntry."Object Type to Run"::Codeunit);
-        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"LH ACM Get Envs Job Queue");
+        JobQueueEntry.SetRange("Object ID to Run", Codeunit::"LH ACM Get Cust. Data JQ");
         if JobQueueEntry.FindFirst() then
             exit;
 
         JobQueueEntry.Init();
         JobQueueEntry."Object Type to Run" := JobQueueEntry."Object Type to Run"::Codeunit;
-        JobQueueEntry."Object ID to Run" := Codeunit::"LH ACM Get Envs Job Queue";
+        JobQueueEntry."Object ID to Run" := Codeunit::"LH ACM Get Cust. Data JQ";
         JobQueueEntry.Description := 'Refresh environments for tenants with API access';
         JobQueueEntry."Run on Mondays" := true;
         JobQueueEntry."Run on Tuesdays" := true;
@@ -51,5 +51,4 @@ codeunit 70830 "LH ACM Get Envs Job Queue"
         JobQueueEntry."Rerun Delay (sec.)" := 60; // 1 minute
         JobQueueEntry.Insert(true);
     end;
-
 }

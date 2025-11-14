@@ -208,8 +208,6 @@ report 70800 "LH ACM Execute Operation"
                         Caption = 'Restore Point Date Time';
                         ToolTip = 'Specify the restore point or leave blank for latest available';
                         trigger OnAssistEdit()
-                        var
-                            JobQueueEntry: Record "Job Queue Entry";
                         begin
                             RestorePointDateTime := LookupDateTime(RestorePointDateTime);
                         end;
@@ -232,8 +230,8 @@ report 70800 "LH ACM Execute Operation"
                 group(RecoverEnvironmentOptions)
                 {
                     Caption = 'Recover Environment Options';
-                    Visible = OperationType = OperationType::"Recover Environment";
                     InstructionalText = 'This operation will attempt to recover a deleted environment within the retention period.';
+                    Visible = OperationType = OperationType::"Recover Environment";
                 }
                 group(SetEnvironmentVersion)
                 {
@@ -254,8 +252,8 @@ report 70800 "LH ACM Execute Operation"
                     field(UseEnvironmentUpdateWindow; UseEnvironmentUpdateWindow)
                     {
                         ApplicationArea = All;
-                        ToolTip = 'Specifies whether the update window set for the environment may be ignored for this update';
                         Caption = 'Use Environment Update Window';
+                        ToolTip = 'Specifies whether the update window set for the environment may be ignored for this update';
                     }
                 }
 
@@ -322,6 +320,7 @@ report 70800 "LH ACM Execute Operation"
     var
         AllowOperationTypeChange: Boolean;
         AllowPreviewVersion: Boolean;
+        CancelAppParams: Boolean;
         CopyEnvParams: Boolean;
         DeleteData: Boolean;
         DeleteEnvParams: Boolean;
@@ -330,31 +329,26 @@ report 70800 "LH ACM Execute Operation"
         IgnoreUpgradeWindow: Boolean;
         InstallAppParams: Boolean;
         InstallOrUpdateDependencies: Boolean;
+        RecoverEnvironmentParams: Boolean;
         RestoreEnvParams: Boolean;
+        SetTargetVersionParams: Boolean;
+        SetUpdateDateParams: Boolean;
+        SetUpdateSettingsParams: Boolean;
         UninstallAppParams: Boolean;
         UninstallDependents: Boolean;
         UpgradeAppParams: Boolean;
-        UpgradeEnvParams: Boolean;
         UseEnvironmentUpdateWindow: Boolean;
         RestorePointDateTime: DateTime;
-        RestorePointHour: Integer;
-        RestorePointMinute: Integer;
         ScheduledDateTime: DateTime;
-        PreferredEndTime: DateTime;
-        StartTime: Time;
-        EndTime: Time;
         OperationType: Enum "LH ACM Operation";
         ConfirmDeleteLbl: Label 'WARNING: This will permanently delete the selected environments!';
         EnvironmentType: Option Sandbox,Production;
+        OperationId: Text;
         LanguageId: Text[20];
         TargetVersion: Text[50];
         TargetEnvironmentName: Text[100];
-        CancelAppParams: Boolean;
-        OperationId: Text;
-        SetTargetVersionParams: Boolean;
-        SetUpdateSettingsParams: Boolean;
-        SetUpdateDateParams: Boolean;
-        RecoverEnvironmentParams: Boolean;
+        EndTime: Time;
+        StartTime: Time;
 
     local procedure UpdateRequestPageVisibility()
     begin
@@ -375,28 +369,29 @@ report 70800 "LH ACM Execute Operation"
     var
         ActionLog: Record "LH ACM Action Log";
         ActionLogMgr: Codeunit "LH ACM Action Log Manager";
+        Operation: Interface "LH ACM Operation";
     begin
-        ActionLog.Init();
-        ActionLog."Tenant ID" := CustomerEnvironment."Tenant ID";
-        ActionLog."Environment Type" := CustomerEnvironment."Environment Type";
-        ActionLog."Environment Name" := CustomerEnvironment."Environment Name";
-        ActionLog.Operation := OperationType;
-        ActionLog."Created Date Time" := CurrentDateTime;
-        ActionLog."Created By" := UserId;
-        ActionLog.Status := ActionLog.Status::Pending;
-        ActionLog.Insert(true);
+        Operation := OperationType;
+        Operation.InitializeActionLog(CustomerEnvironment."Tenant ID", CustomerEnvironment."Environment Type", CustomerEnvironment."Environment Name", OperationType, '', ActionLog);
 
         CustomerEnvironment.CalcFields("Available Update Version");
+        SetEnvironmentOperationParameters(ActionLog);
 
+        ActionLog.SetDescription();
+        ActionLog.Modify(true);
+        Commit();
+
+        if ExecuteImmediately then
+            ActionLogMgr.ExecuteActionLog(ActionLog);
+    end;
+
+    procedure SetEnvironmentOperationParameters(var ActionLog: Record "LH ACM Action Log")
+    begin
         case OperationType of
             OperationType::"Copy Environment":
                 begin
                     ActionLog.SetParameter('environmentName', TargetEnvironmentName);
                     ActionLog.SetParameter('type', Format(EnvironmentType));
-                end;
-            OperationType::"Delete Environment":
-                begin
-                    // No additional parameters needed
                 end;
             OperationType::"Restore Environment":
                 begin
@@ -405,10 +400,6 @@ report 70800 "LH ACM Execute Operation"
                     ActionLog.SetParameter('environmentType', Format(EnvironmentType));
                     ActionLog.SetParameter('environmentName', TargetEnvironmentName);
                     ActionLog.SetParameter('pointInTime', Format(RestorePointDateTime, 0, 9));
-                end;
-            OperationType::"Recover Environment":
-                begin
-                    // No additional parameters needed
                 end;
             OperationType::"Set Update Settings":
                 begin
@@ -433,6 +424,19 @@ report 70800 "LH ACM Execute Operation"
                     ActionLog.SetParameter('ignoreUpgradeWindow', Format(IgnoreUpgradeWindow));
                 end;
         end;
+    end;
+
+    local procedure CreateAppActionLogEntry()
+    var
+        ActionLog: Record "LH ACM Action Log";
+        ActionLogMgr: Codeunit "LH ACM Action Log Manager";
+        Operation: Interface "LH ACM Operation";
+    begin
+        Operation := OperationType;
+        Operation.InitializeActionLog(EnvironmentApp."Tenant ID", '', EnvironmentApp."Environment Name", OperationType, EnvironmentApp."App ID", ActionLog);
+
+        EnvironmentApp.CalcFields("Available Update Version");
+        SetAppOperationParameters(ActionLog);
 
         ActionLog.SetDescription();
         ActionLog.Modify(true);
@@ -442,23 +446,8 @@ report 70800 "LH ACM Execute Operation"
             ActionLogMgr.ExecuteActionLog(ActionLog);
     end;
 
-    local procedure CreateAppActionLogEntry()
-    var
-        ActionLog: Record "LH ACM Action Log";
-        ActionLogMgr: Codeunit "LH ACM Action Log Manager";
+    procedure SetAppOperationParameters(var ActionLog: Record "LH ACM Action Log")
     begin
-        ActionLog.Init();
-        ActionLog."Tenant ID" := EnvironmentApp."Tenant ID";
-        ActionLog."Environment Name" := EnvironmentApp."Environment Name";
-        ActionLog.Operation := OperationType;
-        ActionLog."Created Date Time" := CurrentDateTime;
-        ActionLog."Created By" := UserId;
-        ActionLog.Status := ActionLog.Status::Pending;
-        ActionLog.Validate("App Id", EnvironmentApp."App ID");
-        ActionLog.Insert(true);
-
-        EnvironmentApp.CalcFields("Available Update Version");
-
         case OperationType of
             OperationType::"Install App":
                 begin
@@ -491,13 +480,6 @@ report 70800 "LH ACM Execute Operation"
                     ActionLog.SetParameter('scheduledOperationId', GetLastUpdateOperationId(EnvironmentApp."Tenant ID", EnvironmentApp."Environment Name", EnvironmentApp."App ID"));
                 end;
         end;
-
-        ActionLog.SetDescription();
-        ActionLog.Modify(true);
-        Commit();
-
-        if ExecuteImmediately then
-            ActionLogMgr.ExecuteActionLog(ActionLog);
     end;
 
     procedure SetOperationType(NewOperationType: Enum "LH ACM Operation")
@@ -513,7 +495,7 @@ report 70800 "LH ACM Execute Operation"
     begin
         NewDateTime := InitDateTime;
         DateTimeDialog.SetDateTime(RoundDateTime(InitDateTime, 1000));
-        if DateTimeDialog.RunModal() = ACTION::OK then
+        if DateTimeDialog.RunModal() = Action::OK then
             NewDateTime := DateTimeDialog.GetDateTime();
         exit(NewDateTime);
     end;

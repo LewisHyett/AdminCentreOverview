@@ -61,23 +61,23 @@ page 70805 "LH ACM Admin Centre Overview"
                 }
                 field("Environment Upgrade Version"; Rec."Environment Upgrade Version")
                 {
-                    StyleExpr = StyleExpr;
                     HideValue = HideEnvField;
+                    StyleExpr = StyleExpr;
                 }
                 field("Environment Update Start"; Rec."Environment Update Start")
                 {
-                    StyleExpr = StyleExpr;
                     HideValue = HideEnvField;
+                    StyleExpr = StyleExpr;
                 }
                 field("Latest Version Available"; Rec."Latest Version Available")
                 {
-                    StyleExpr = StyleExpr;
                     HideValue = HideEnvField;
+                    StyleExpr = StyleExpr;
                 }
                 field("Operation In Progress"; Rec."Operation In Progress")
                 {
-                    StyleExpr = StyleExpr;
                     HideValue = HideEnvField;
+                    StyleExpr = StyleExpr;
                 }
                 field("App Name"; Rec."App Name")
                 {
@@ -113,9 +113,9 @@ page 70805 "LH ACM Admin Centre Overview"
                 action(CreateNewEnvironment)
                 {
                     Caption = 'Create New Environment';
+                    Enabled = false;
                     Scope = Repeater;
                     Visible = false;
-                    Enabled = false;
                 }
                 action(CopyEnvironment)
                 {
@@ -173,7 +173,6 @@ page 70805 "LH ACM Admin Centre Overview"
                         Clear(PageActions);
                         PageActions.RestoreEnvironments(CustomerEnvironment);
                     end;
-
                 }
             }
             group(EnvUpdateSettings)
@@ -297,9 +296,9 @@ page 70805 "LH ACM Admin Centre Overview"
 
     var
         PageActions: Codeunit "LH ACM Page Actions";
+        HideEnvField: Boolean;
         CustomerNameFilter: Text;
         StyleExpr: Text;
-        HideEnvField: Boolean;
 
     local procedure LoadData()
     var

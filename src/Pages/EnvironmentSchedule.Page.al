@@ -23,6 +23,9 @@ page 70807 "LH ACM Environment Schedule"
                 field("Target Version"; Rec."Target Version")
                 {
                 }
+                field("Target Version Type"; Rec."Target Version Type")
+                {
+                }
                 field(Available; Rec.Available)
                 {
                 }

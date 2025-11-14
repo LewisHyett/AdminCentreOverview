@@ -1,5 +1,26 @@
 codeunit 70807 "LH ACM Default Operation" implements "LH ACM Operation"
 {
+    procedure InitializeActionLog(TenantId: Text[50]; EnvironmentType: Text[20]; EnvironmentName: Text[50]; OperationType: Enum "LH ACM Operation"; AppId: Text[50]; var ActionLog: Record "LH ACM Action Log")
+    begin
+        ActionLog.Init();
+        ActionLog."Tenant ID" := TenantId;
+        ActionLog."Environment Name" := EnvironmentName;
+        ActionLog.Operation := OperationType;
+        ActionLog."Created Date Time" := CurrentDateTime;
+        ActionLog."Created By" := UserId;
+        ActionLog.Status := ActionLog.Status::Pending;
+        if AppId <> '' then
+            ActionLog.Validate("App Id", AppId);
+        if EnvironmentType <> '' then
+            ActionLog."Environment Type" := EnvironmentType;
+        ActionLog.Insert(true);
+    end;
+
+    procedure SetOperationParameters(var ActionLog: Record "LH ACM Action Log")
+    begin
+        // Default implementation - no operation-specific parameters
+    end;
+
     procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject
     begin
     end;
@@ -21,7 +42,7 @@ codeunit 70807 "LH ACM Default Operation" implements "LH ACM Operation"
         ResponseObj: JsonObject;
         CodeToken, MessageToken, OperationIdToken : JsonToken;
     begin
-        if Response <> '' then begin
+        if Response <> '' then
             if ResponseObj.ReadFrom(Response) then begin
                 ActionLog.SetResponse(ResponseObj);
 
@@ -32,18 +53,18 @@ codeunit 70807 "LH ACM Default Operation" implements "LH ACM Operation"
                     ActionLog.Status := ActionLog.Status::"In Progress";
                     ActionLog.Modify();
                     exit(true);
-                end else if ResponseObj.Get('code', CodeToken) then begin
-                    // Error response - extract error message
-                    ActionLog.Status := ActionLog.Status::Failed;
-                    if ResponseObj.Get('message', MessageToken) then
-                        ActionLog."Error Message" := CopyStr(MessageToken.AsValue().AsText(), 1, MaxStrLen(ActionLog."Error Message"))
-                    else
-                        ActionLog."Error Message" := DefaultError;
-                    ActionLog.Modify();
-                    exit(false);
-                end;
+                end else
+                    if ResponseObj.Get('code', CodeToken) then begin
+                        // Error response - extract error message
+                        ActionLog.Status := ActionLog.Status::Failed;
+                        if ResponseObj.Get('message', MessageToken) then
+                            ActionLog."Error Message" := CopyStr(MessageToken.AsValue().AsText(), 1, MaxStrLen(ActionLog."Error Message"))
+                        else
+                            ActionLog."Error Message" := DefaultError;
+                        ActionLog.Modify();
+                        exit(false);
+                    end;
             end;
-        end;
 
         // No response or unable to parse
         ActionLog.Status := ActionLog.Status::Failed;
@@ -54,7 +75,6 @@ codeunit 70807 "LH ACM Default Operation" implements "LH ACM Operation"
 
     procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
     begin
-
     end;
 
     procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]

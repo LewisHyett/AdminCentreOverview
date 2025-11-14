@@ -63,11 +63,9 @@ page 70803 "LH ACM Customer Environments"
                 }
                 field("Upgrade Date"; Rec."Upgrade Date")
                 {
-
                 }
                 field("Current Upgrade Version"; Rec."Current Upgrade Version")
                 {
-
                 }
                 field("Preferred Start Time"; Rec."Preferred Start Time")
                 {
@@ -138,7 +136,6 @@ page 70803 "LH ACM Customer Environments"
 
                 trigger OnAction()
                 var
-                    ExecuteOperation: Report "LH ACM Execute Operation";
                     CustomerEnvironment: Record "LH ACM Customer Environment";
                 begin
                     CurrPage.SetSelectionFilter(CustomerEnvironment);
@@ -200,7 +197,6 @@ page 70803 "LH ACM Customer Environments"
                 ToolTip = 'Get used storage for the selected environment only';
                 trigger OnAction()
                 var
-                    CustomerEnvironment: Record "LH ACM Customer Environment";
                     AdminGetUsedStorage: Codeunit "LH ACM Admin Get Used Storage";
                 begin
                     AdminGetUsedStorage.GetUsedStorageForEnvironment(Rec);
@@ -267,7 +263,7 @@ page 70803 "LH ACM Customer Environments"
                 Caption = 'View Action Log';
                 Image = Log;
                 RunObject = page "LH ACM Action Log";
-                RunPageLink = "Tenant ID" = FIELD("Tenant ID"), "Environment Name" = FIELD("Environment Name");
+                RunPageLink = "Tenant ID" = field("Tenant ID"), "Environment Name" = field("Environment Name");
             }
         }
         area(Promoted)
@@ -287,7 +283,6 @@ page 70803 "LH ACM Customer Environments"
                 actionref(ActionLog_Promoted; ActionLog)
                 {
                 }
-
             }
             group(Category_Operations)
             {

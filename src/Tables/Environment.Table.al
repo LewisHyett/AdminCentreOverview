@@ -67,7 +67,7 @@ table 70801 "LH ACM Customer Environment"
         }
         field(18; "Available Update Version"; Text[20])
         {
-            CalcFormula = max("LH ACM Env. Update Schedule"."Target Version" where("Tenant Id" = field("Tenant ID"), "Environment Name" = field("Environment Name"), Available = const(true)));
+            CalcFormula = max("LH ACM Env. Update Schedule"."Target Version" where("Tenant Id" = field("Tenant ID"), "Environment Name" = field("Environment Name"), Available = const(true), "Target Version Type" = const('ga')));
             Editable = false;
             FieldClass = FlowField;
         }
@@ -81,13 +81,13 @@ table 70801 "LH ACM Customer Environment"
         }
         field(21; "Operation In Progress"; Boolean)
         {
-            Editable = false;
-            FieldClass = FlowField;
             CalcFormula = exist("LH ACM Action Log" where(
                 "Tenant ID" = field("Tenant ID"),
                 "Environment Type" = field("Environment Type"),
                 "Environment Name" = field("Environment Name"),
                 "Operation Status" = filter(Scheduled | Running)));
+            Editable = false;
+            FieldClass = FlowField;
         }
         field(100; Apps; Integer)
         {
@@ -107,7 +107,6 @@ table 70801 "LH ACM Customer Environment"
             Editable = false;
             FieldClass = FlowField;
         }
-
     }
 
     keys

@@ -8,7 +8,6 @@ codeunit 70806 "LH ACM Action Log Opp Queue"
     local procedure ScanActionLogOperations()
     var
         ActionLog: Record "LH ACM Action Log";
-        IACMOperation: Interface "LH ACM Operation";
     begin
         ActionLog.SetRange(Status, ActionLog.Status::"In Progress");
         ActionLog.SetFilter("Operation Id", '<>%1', '');

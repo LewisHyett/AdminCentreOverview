@@ -3,17 +3,12 @@ codeunit 70801 "LH ACM Admin Centre API"
     SingleInstance = true;
 
     var
-        PartnerSetup: Record "LH ACM Partner Setup";
-        RestClient: Codeunit "Rest Client";
-        Initialised: Boolean;
-        GlobalTenantId: Text;
-        Client: HttpClient;
         ClientInitialized: Boolean;
+        Initialised: Boolean;
+        Client: HttpClient;
+        GlobalTenantId: Text;
 
     procedure Initialise(TenantId: Text)
-    var
-        HttpAuthOAuthClientCredentials: Codeunit HttpAuthOAuthClientCredentials;
-        CustomerTenant: Record "LH ACM Customer Tenant";
     begin
         if Initialised and (GlobalTenantId = TenantId) then
             exit;
@@ -55,12 +50,12 @@ codeunit 70801 "LH ACM Admin Centre API"
 
     local procedure Get(Url: Text): Text;
     begin
-        exit(Call(Url, Enum::"Http Method"::Get));
+        exit(Call(Url, Enum::"Http Method"::GET));
     end;
 
     local procedure Post(Url: Text; RequestBody: JsonObject): Text
     begin
-        exit(Call(Url, Enum::"Http Method"::DELETE, RequestBody));
+        exit(Call(Url, Enum::"Http Method"::POST, RequestBody));
     end;
 
     local procedure Patch(Url: Text; RequestBody: JsonObject): Text
@@ -78,14 +73,14 @@ codeunit 70801 "LH ACM Admin Centre API"
         exit(Call(Url, Enum::"Http Method"::DELETE));
     end;
 
-    local procedure Call(Url: Text; HttpMethod: Enum "Http Method"): text
+    local procedure Call(Url: Text; HttpMethod: Enum "Http Method"): Text
     var
         JsonObject: JsonObject;
     begin
         exit(Call(Url, HttpMethod, JsonObject));
     end;
 
-    local procedure Call(Url: Text; HttpMethod: Enum "Http Method"; RequestBody: JsonObject): text
+    local procedure Call(Url: Text; HttpMethod: Enum "Http Method"; RequestBody: JsonObject): Text
     var
         GetAccesssToken: Codeunit "LH ACM Get Accesss Token";
         Content: HttpContent;

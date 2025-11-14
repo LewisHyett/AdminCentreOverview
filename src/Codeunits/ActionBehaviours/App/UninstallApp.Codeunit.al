@@ -1,5 +1,17 @@
 codeunit 70822 "LH ACM Uninstall App Operation" implements "LH ACM Operation"
 {
+    procedure InitializeActionLog(TenantId: Text[50]; EnvironmentType: Text[20]; EnvironmentName: Text[50]; OperationType: Enum "LH ACM Operation"; AppId: Text[50]; var ActionLog: Record "LH ACM Action Log")
+    var
+        DefaultOperation: Codeunit "LH ACM Default Operation";
+    begin
+        DefaultOperation.InitializeActionLog(TenantId, EnvironmentType, EnvironmentName, OperationType, AppId, ActionLog);
+    end;
+
+    procedure SetOperationParameters(var ActionLog: Record "LH ACM Action Log")
+    begin
+        // Parameters must be set externally: useEnvironmentUpdateWindow, uninstallDependents, deleteData
+    end;
+
     procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject
     var
         RequestBody: JsonObject;
@@ -70,9 +82,6 @@ codeunit 70822 "LH ACM Uninstall App Operation" implements "LH ACM Operation"
     procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
     var
         EnvironmentApp: Record "LH ACM Environment App";
-        JsonObject: JsonObject;
-        ParametersJsonObject: JsonObject;
-        JsonToken: JsonToken;
     begin
         if ActionLog.Status <> ActionLog.Status::Completed then
             exit;
@@ -87,5 +96,4 @@ codeunit 70822 "LH ACM Uninstall App Operation" implements "LH ACM Operation"
     begin
         exit(StrSubstNo('Uninstalling %1', ActionLog."App Name"));
     end;
-
 }

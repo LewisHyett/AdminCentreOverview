@@ -51,7 +51,6 @@ codeunit 70800 "LH ACM Get Environment"
                 ProcessEnvironment(CustomerTenant, Environment.AsObject());
         end else
             ProcessEnvironment(CustomerTenant, JsonToken.AsObject());
-
     end;
 
     local procedure ProcessEnvironment(CustomerTenant: Record "LH ACM Customer Tenant"; EnvironmentObject: JsonObject)
@@ -80,8 +79,6 @@ codeunit 70800 "LH ACM Get Environment"
     end;
 
     local procedure ClearCustomerEnvironments(TenantId: Text)
-    var
-        CustomerEnvironment: Record "LH ACM Customer Environment";
     begin
         ClearCustomerEnvironment(TenantId, '');
     end;

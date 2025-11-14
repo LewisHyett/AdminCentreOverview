@@ -1,5 +1,17 @@
 codeunit 70812 "LH ACM Set Environment Version" implements "LH ACM Operation"
 {
+    procedure InitializeActionLog(TenantId: Text[50]; EnvironmentType: Text[20]; EnvironmentName: Text[50]; OperationType: Enum "LH ACM Operation"; AppId: Text[50]; var ActionLog: Record "LH ACM Action Log")
+    var
+        DefaultOperation: Codeunit "LH ACM Default Operation";
+    begin
+        DefaultOperation.InitializeActionLog(TenantId, EnvironmentType, EnvironmentName, OperationType, AppId, ActionLog);
+    end;
+
+    procedure SetOperationParameters(var ActionLog: Record "LH ACM Action Log")
+    begin
+        // Parameters must be set externally: targetVersion, targetVersionType, selectedDateTime, ignoreUpdateWindow
+    end;
+
     procedure BuildRequestBody(var ActionLog: Record "LH ACM Action Log"): JsonObject
     var
         RequestBody: JsonObject;
@@ -16,10 +28,9 @@ codeunit 70812 "LH ACM Set Environment Version" implements "LH ACM Operation"
     procedure Execute(var ActionLog: Record "LH ACM Action Log"): Boolean
     var
         AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
-        DefaultOperation: Codeunit "LH ACM Default Operation";
         RequestBody: JsonObject;
-        Response: Text;
         ResponseObject: JsonObject;
+        Response: Text;
     begin
         ActionLog.Status := ActionLog.Status::"In Progress";
         ActionLog.Modify();
@@ -36,7 +47,7 @@ codeunit 70812 "LH ACM Set Environment Version" implements "LH ACM Operation"
             ActionLog.Modify(true);
             exit(false);
         end else begin
-            ActionLog.Status := ActionLog.Status::Completed;
+            ActionLog.Validate(Status, ActionLog.Status::Completed);
             ActionLog.Modify(true);
             exit(true);
         end;
@@ -65,7 +76,6 @@ codeunit 70812 "LH ACM Set Environment Version" implements "LH ACM Operation"
         CustomerEnvironment: Record "LH ACM Customer Environment";
         JsonObject: JsonObject;
         ParametersJsonObject: JsonObject;
-        JsonToken: JsonToken;
     begin
         if ActionLog.Status <> ActionLog.Status::Completed then
             exit;

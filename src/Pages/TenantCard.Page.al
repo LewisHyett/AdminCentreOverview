@@ -2,9 +2,9 @@ page 70801 "LH ACM Customer Tenant Card"
 {
     ApplicationArea = All;
     Caption = 'Customer Tenant Card';
+    DataCaptionFields = "Customer Name", "Tenant ID";
     PageType = Card;
     SourceTable = "LH ACM Customer Tenant";
-    DataCaptionFields = "Customer Name", "Tenant ID";
 
     layout
     {
@@ -12,7 +12,6 @@ page 70801 "LH ACM Customer Tenant Card"
         {
             group(General)
             {
-
                 field("Tenant ID"; Rec."Tenant ID")
                 {
                 }

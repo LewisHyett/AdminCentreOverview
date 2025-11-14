@@ -1,6 +1,5 @@
 codeunit 70813 "LH ACM Get Used Storage JQ"
 {
-
     trigger OnRun()
     var
         CustomerTenant: Record "LH ACM Customer Tenant";

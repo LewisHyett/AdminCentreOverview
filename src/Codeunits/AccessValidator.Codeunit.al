@@ -29,8 +29,8 @@ codeunit 70820 "LH ACM Tenant Access Validator"
 
     local procedure CheckAndUpdateAccess(var CustomerTenant: Record "LH ACM Customer Tenant"): Boolean
     var
-        Response: Text;
         IsAccessible: Boolean;
+        Response: Text;
     begin
         // Use a lightweight endpoint to test access
         Response := AdminCentreAPI.GetEnvironments(CustomerTenant."Tenant ID");
@@ -49,8 +49,8 @@ codeunit 70820 "LH ACM Tenant Access Validator"
 
     local procedure ValidateResponse(Response: Text): Boolean
     var
-        JsonToken: JsonToken;
         ResponseObj: JsonObject;
+        JsonToken: JsonToken;
     begin
         if Response = '' then
             exit(false);

@@ -2,8 +2,8 @@ table 70807 "LH ACM App Update"
 {
     Caption = 'App Update';
     DataClassification = ToBeClassified;
-    LookupPageId = "LH ACM App Updates";
     DrillDownPageId = "LH ACM App Updates";
+    LookupPageId = "LH ACM App Updates";
 
     fields
     {

@@ -94,6 +94,6 @@ codeunit 70817 "LH ACM Page Actions"
 
     local procedure Initialise()
     begin
-        clear(ExecuteOperation);
+        Clear(ExecuteOperation);
     end;
 }

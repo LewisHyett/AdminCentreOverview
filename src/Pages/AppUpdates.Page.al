@@ -1,8 +1,8 @@
 page 70808 "LH ACM App Updates"
 {
+    ApplicationArea = All;
     Caption = 'App Updates';
     PageType = List;
-    ApplicationArea = All;
     SourceTable = "LH ACM App Update";
 
     layout

@@ -43,6 +43,7 @@ codeunit 70819 "LH ACM Get Accesss Token"
         ContentHeaders: HttpHeaders;
         RequestMessage: HttpRequestMessage;
         ResponseMessage: HttpResponseMessage;
+        ExpiresIn: Integer;
         ResponseJson: JsonObject;
         JsonToken: JsonToken;
         BodyTextLbl: Label 'client_id=%1&grant_type=client_credentials&client_secret=%2&scope=%3';
@@ -50,7 +51,6 @@ codeunit 70819 "LH ACM Get Accesss Token"
         RequestBody: Text;
         ResponseText: Text;
         TokenUrl: Text;
-        ExpiresIn: Integer;
     begin
         PartnerSetup.GetRecordOnce();
 
@@ -59,7 +59,7 @@ codeunit 70819 "LH ACM Get Accesss Token"
         // Build OAuth request body
         RequestBody := StrSubstNo(
             BodyTextLbl,
-            TypeHelper.UrlEncode(PartnerSetup."Client ID"),
+            TypeHelper.UrlEncode(PartnerSetup."Client Id"),
             TypeHelper.UrlEncode(PartnerSetup."Client Secret"),
             AdminCentreAPI.GetScope());
 

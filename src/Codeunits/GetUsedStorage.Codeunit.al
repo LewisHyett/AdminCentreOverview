@@ -14,9 +14,9 @@ codeunit 70803 "LH ACM Admin Get Used Storage"
 
     procedure ProcessUsedStorage(TenantId: Text[50]; ResponseText: Text)
     var
-        ResponseToken: JsonToken;
         JsonArray: JsonArray;
         EnvironmentToken: JsonToken;
+        ResponseToken: JsonToken;
     begin
         if ResponseText = '' then
             exit;
@@ -30,14 +30,13 @@ codeunit 70803 "LH ACM Admin Get Used Storage"
                 ProcessSingleEnvironment(TenantId, EnvironmentToken.AsObject());
         end else
             ProcessSingleEnvironment(TenantId, ResponseToken.AsObject());
-
     end;
 
     local procedure ProcessSingleEnvironment(TenantId: Text[50]; EnvironmentObj: JsonObject)
     var
         CustomerEnvironment: Record "LH ACM Customer Environment";
-        EnvironmentName: Text;
         StorageInKB: BigInteger;
+        EnvironmentName: Text;
     begin
         EnvironmentName := EnvironmentObj.GetText('environmentName', true);
         if EnvironmentName = '' then

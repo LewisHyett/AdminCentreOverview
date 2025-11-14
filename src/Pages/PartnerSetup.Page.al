@@ -40,7 +40,7 @@ page 70802 "LH ACM Partner Setup"
                 Image = QuestionaireSetup;
                 trigger OnAction()
                 var
-                    GetEnvironmentsJobQueue: Codeunit "LH ACM Get Envs Job Queue";
+                    GetEnvironmentsJobQueue: Codeunit "LH ACM Get Cust. Data JQ";
                 begin
                     GetEnvironmentsJobQueue.CreateJobQueueEntry();
                 end;

@@ -66,11 +66,6 @@ report 70800 "LH ACM Execute Operation"
                         ApplicationArea = All;
                         Caption = 'Operation Type';
                         Editable = AllowOperationTypeChange;
-
-                        trigger OnValidate()
-                        begin
-                            UpdateRequestPageVisibility();
-                        end;
                     }
                 }
 
@@ -147,16 +142,16 @@ report 70800 "LH ACM Execute Operation"
                         ApplicationArea = All;
                         Caption = 'Use Environment Update Window';
                     }
-                    field(UpdateAllowPreview; AllowPreviewVersion)
-                    {
-                        ApplicationArea = All;
-                        Caption = 'Allow Preview Version';
-                    }
-                    field(UpdateDependencies; InstallOrUpdateDependencies)
-                    {
-                        ApplicationArea = All;
-                        Caption = 'Install/Update Dependencies';
-                    }
+                    // field(UpdateAllowPreview; AllowPreviewVersion)
+                    // {
+                    //     ApplicationArea = All;
+                    //     Caption = 'Allow Preview Version';
+                    // }
+                    // field(UpdateDependencies; InstallOrUpdateDependencies)
+                    // {
+                    //     ApplicationArea = All;
+                    //     Caption = 'Install/Update Dependencies';
+                    // }
                 }
                 group(CancelAppUpdateOptions)
                 {
@@ -236,7 +231,7 @@ report 70800 "LH ACM Execute Operation"
                 group(SetEnvironmentVersion)
                 {
                     Caption = 'Set Environment Version Options';
-                    Visible = OperationType = OperationType::"Set Upgrade Values";
+                    Visible = OperationType = OperationType::"Schedule Environment Update";
 
                     field(TargetVersion; TargetVersion)
                     {
@@ -244,17 +239,17 @@ report 70800 "LH ACM Execute Operation"
                         Caption = 'Target Version';
                         InstructionalText = '26.3 or 27.0 etc. Leave empty to set to latest available version.';
                     }
-                    field(SetEnvtargetScheduledDateTime; ScheduledDateTime)
+                    field(SetEnvtargetScheduledDateTime; SelectedDate)
                     {
                         ApplicationArea = All;
-                        Caption = 'Scheduled Date Time';
+                        Caption = 'Scheduled Date';
                     }
-                    field(UseEnvironmentUpdateWindow; UseEnvironmentUpdateWindow)
-                    {
-                        ApplicationArea = All;
-                        Caption = 'Use Environment Update Window';
-                        ToolTip = 'Specifies whether the update window set for the environment may be ignored for this update';
-                    }
+                    // field(UseEnvironmentUpdateWindow; UseEnvironmentUpdateWindow)
+                    // {
+                    //     ApplicationArea = All;
+                    //     Caption = 'Use Environment Update Window';
+                    //     ToolTip = 'Specifies whether the update window set for the environment may be ignored for this update';
+                    // }
                 }
 
                 group(SetUpdateSettingsOptions)
@@ -308,7 +303,6 @@ report 70800 "LH ACM Execute Operation"
 
     trigger OnInitReport()
     begin
-        UpdateRequestPageVisibility();
         IgnoreUpdateWindow := false;
         ExecuteImmediately := true;
         AllowOperationTypeChange := true;
@@ -320,23 +314,12 @@ report 70800 "LH ACM Execute Operation"
     var
         AllowOperationTypeChange: Boolean;
         AllowPreviewVersion: Boolean;
-        CancelAppParams: Boolean;
-        CopyEnvParams: Boolean;
         DeleteData: Boolean;
-        DeleteEnvParams: Boolean;
         ExecuteImmediately: Boolean;
         IgnoreUpdateWindow: Boolean;
         IgnoreUpgradeWindow: Boolean;
-        InstallAppParams: Boolean;
         InstallOrUpdateDependencies: Boolean;
-        RecoverEnvironmentParams: Boolean;
-        RestoreEnvParams: Boolean;
-        SetTargetVersionParams: Boolean;
-        SetUpdateDateParams: Boolean;
-        SetUpdateSettingsParams: Boolean;
-        UninstallAppParams: Boolean;
         UninstallDependents: Boolean;
-        UpgradeAppParams: Boolean;
         UseEnvironmentUpdateWindow: Boolean;
         RestorePointDateTime: DateTime;
         ScheduledDateTime: DateTime;
@@ -349,21 +332,8 @@ report 70800 "LH ACM Execute Operation"
         TargetEnvironmentName: Text[100];
         EndTime: Time;
         StartTime: Time;
+        SelectedDate: Date;
 
-    local procedure UpdateRequestPageVisibility()
-    begin
-        UpgradeAppParams := OperationType = OperationType::"Update App";
-        InstallAppParams := OperationType = OperationType::"Install App";
-        UninstallAppParams := OperationType = OperationType::"Uninstall App";
-        CancelAppParams := OperationType = OperationType::"Cancel App Update";
-        CopyEnvParams := OperationType = OperationType::"Copy Environment";
-        RestoreEnvParams := OperationType = OperationType::"Restore Environment";
-        DeleteEnvParams := OperationType = OperationType::"Delete Environment";
-        SetTargetVersionParams := OperationType = OperationType::"Set Upgrade Values";
-        SetUpdateSettingsParams := OperationType = OperationType::"Set Update Settings";
-        SetUpdateDateParams := OperationType = OperationType::"Reschedule Upgrade";
-        RecoverEnvironmentParams := OperationType = OperationType::"Recover Environment";
-    end;
 
     local procedure CreateEnvironmentActionLogEntry()
     var
@@ -403,11 +373,11 @@ report 70800 "LH ACM Execute Operation"
                 end;
             OperationType::"Set Update Settings":
                 begin
-                    ActionLog.SetParameter('preferredStartTime', Format(StartTime));
-                    ActionLog.SetParameter('preferredEndTime', Format(EndTime));
+                    ActionLog.SetParameter('PreferredStartTime', Format(StartTime, 0, '<Hours24,2><Filler Character,0>:<Minutes,2>'));
+                    ActionLog.SetParameter('PreferredEndTime', Format(EndTime, 0, '<Hours24,2><Filler Character,0>:<Minutes,2>'));
                     ActionLog.SetParameter('timeZoneId', CustomerEnvironment."Time Zone Id");
                 end;
-            OperationType::"Set Upgrade Values":
+            OperationType::"Schedule Environment Update":
                 begin
                     if TargetVersion <> '' then
                         ActionLog.SetParameter('targetVersion', TargetVersion)
@@ -415,8 +385,12 @@ report 70800 "LH ACM Execute Operation"
                         ActionLog.SetParameter('targetVersion', CustomerEnvironment."Available Update Version");
 
                     ActionLog.SetParameter('targetVersionType', 'GA');
-                    ActionLog.SetParameter('selectedDateTime', Format(ScheduledDateTime, 0, 9));
-                    ActionLog.SetParameter('ignoreUpdateWindow', Format(not UseEnvironmentUpdateWindow));
+                    ActionLog.SetParameter('selectedDateTime', Format(SelectedDate, 0, 9));
+                    if SelectedDate <> 0D then
+                        ActionLog.SetParameter('selected', 'true')
+                    else
+                        ActionLog.SetParameter('selected', 'false');
+                    // ActionLog.SetParameter('ignoreUpdateWindow', Format(not UseEnvironmentUpdateWindow));
                 end;
             OperationType::"Reschedule Upgrade":
                 begin
@@ -472,8 +446,8 @@ report 70800 "LH ACM Execute Operation"
                         exit;
                     ActionLog.SetParameter('targetVersion', EnvironmentApp."Available Update Version");
                     ActionLog.SetParameter('useEnvironmentUpdateWindow', Format(UseEnvironmentUpdateWindow));
-                    ActionLog.SetParameter('allowPreviewVersion', Format(AllowPreviewVersion));
-                    ActionLog.SetParameter('installOrUpdateNeededDependencies', Format(InstallOrUpdateDependencies));
+                    ActionLog.SetParameter('allowPreviewVersion', Format(false));
+                    ActionLog.SetParameter('installOrUpdateNeededDependencies', Format(true));
                 end;
             OperationType::"Cancel App Update":
                 begin

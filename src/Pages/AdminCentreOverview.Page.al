@@ -13,16 +13,6 @@ page 70805 "LH ACM Admin Centre Overview"
     {
         area(Content)
         {
-            group(Options)
-            {
-                Caption = 'Options';
-                field(CustomerNameFilter; CustomerNameFilter)
-                {
-                    Caption = 'Customer Name';
-                    Editable = true;
-                    ToolTip = 'Filter the overview by customer name.';
-                }
-            }
             repeater(GroupName)
             {
                 Editable = false;

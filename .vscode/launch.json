@@ -2,21 +2,21 @@
     "version": "0.2.0",
     "configurations": [        
         {
-            "name": "Internal: Development",
+            "name": "Attach: Microsoft cloud sandbox",
             "type": "al",
-            "request": "launch",
+            "request": "attach",
             "environmentType": "Sandbox",
-            "environmentName": "Development",
-            "startupObjectId": 22,
+            "environmentName": "ACM",
             "breakOnError": "All",
             "breakOnRecordWrite": "None",
-            "launchBrowser": true,
             "enableSqlInformationDebugger": true,
             "enableLongRunningSqlStatements": true,
             "longRunningSqlStatementsThreshold": 500,
             "numberOfSqlStatements": 10,
-            "tenant": "290c8b6a-c4b9-4ea3-8351-35641ea546f0"
+            "breakOnNext": "Background",
+            "tenant": "72bed9e4-a1eb-4098-81b2-54ee0e71bba6"
         },
+       
         {
             "name": "Publish: Microsoft cloud sandbox",
             "type": "al",

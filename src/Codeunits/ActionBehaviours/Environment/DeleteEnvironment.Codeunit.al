@@ -58,8 +58,11 @@ codeunit 70810 "LH ACM Delete Environment" implements "LH ACM Operation"
     end;
 
     procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        CustomerEnvironment: Record "LH ACM Customer Environment";
     begin
-        // Nothing to do besides refresh environments?
+        if CustomerEnvironment.Get(ActionLog."Tenant ID", ActionLog."Environment Type", ActionLog."Environment Name") then
+            CustomerEnvironment.Delete(true);
     end;
 
     procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]

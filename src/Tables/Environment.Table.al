@@ -2,7 +2,7 @@ table 70801 "LH ACM Customer Environment"
 {
     Caption = 'Customer Environment';
     DataClassification = ToBeClassified;
-    DrillDownPageId = "LH ACM Customer Environments";
+    DrillDownPageId = "LH ACM Environment Card";
     LookupPageId = "LH ACM Customer Environments";
 
     fields

@@ -54,7 +54,7 @@ codeunit 70817 "LH ACM Page Actions"
         Initialise();
         CustomerEnvironment.SetRange(Status, 'Active');
         ExecuteOperation.SetTableView(CustomerEnvironment);
-        ExecuteOperation.SetOperationType("LH ACM Operation"::"Set Upgrade Values");
+        ExecuteOperation.SetOperationType("LH ACM Operation"::"Schedule Environment Update");
         ExecuteOperation.RunModal();
     end;
 

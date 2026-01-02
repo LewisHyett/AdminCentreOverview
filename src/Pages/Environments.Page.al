@@ -8,6 +8,7 @@ page 70803 "LH ACM Customer Environments"
     PageType = List;
     SourceTable = "LH ACM Customer Environment";
     UsageCategory = Administration;
+    CardPageId = "LH ACM Environment Card";
 
     layout
     {
@@ -97,6 +98,7 @@ page 70803 "LH ACM Customer Environments"
             {
                 Caption = 'Refresh Environments';
                 Image = Database;
+                ToolTip = 'Refresh selected environments';
                 trigger OnAction()
                 var
                     CustomerEnvironment: Record "LH ACM Customer Environment";

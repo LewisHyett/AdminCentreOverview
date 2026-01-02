@@ -82,11 +82,11 @@ page 70809 "LH ACM Environments API"
                 {
                     Caption = 'Enforced Update Start Date';
                 }
-                field(preferredEndTime; Rec."Preferred End Time")
+                field(currentPreferredEndTime; Rec."Preferred End Time")
                 {
                     Caption = 'Preferred End Time';
                 }
-                field(preferredStartTime; Rec."Preferred Start Time")
+                field(currentPreferredStartTime; Rec."Preferred Start Time")
                 {
                     Caption = 'Preferred Start Time';
                 }
@@ -114,8 +114,8 @@ page 70809 "LH ACM Environments API"
         }
     }
 
+
     [ServiceEnabled]
-    [Scope('Cloud')]
     procedure CopyEnvironment(var ActionContext: WebServiceActionContext)
     var
         ActionLog: Record "LH ACM Action Log";
@@ -124,17 +124,134 @@ page 70809 "LH ACM Environments API"
         Operation: Interface "LH ACM Operation";
     begin
         Environment.GetBySystemId(Rec.SystemId);
-        Environment.CalcFields(Environment."Available Update Version");
+
         Operation := Enum::"LH ACM Operation"::"Copy Environment";
         Operation.InitializeActionLog(Environment."Tenant ID", Environment."Environment Type", Environment."Environment Name", Enum::"LH ACM Operation"::"Copy Environment", '', ActionLog);
         ActionLog.SetParameter('environmentName', Environment."Environment Name" + '_Copy');
         ActionLog.SetParameter('type', Environment."Environment Type");
         ActionLog.SetDescription();
         ActionLog.Modify(true);
+
         ActionLogMgr.ExecuteActionLog(ActionLog);
 
         ActionContext.SetObjectType(ObjectType::Page);
         ActionContext.SetObjectId(Page::"LH ACM Action Log");
         ActionContext.SetResultCode(WebServiceActionResultCode::Updated);
+    end;
+
+
+    /// <summary>
+    /// Sets the Upgrade Date and Version for the environment.
+    /// </summary>
+    /// <param name="ActionContext"></param>
+    [ServiceEnabled]
+    procedure SetUpgradeVersionDate(var ActionContext: WebServiceActionContext; NewTargetVersion: Text; NewScheduleUpdateDate: Date)
+    var
+        ActionLog: Record "LH ACM Action Log";
+        Environment: Record "LH ACM Customer Environment";
+        ActionLogMgr: Codeunit "LH ACM Action Log Manager";
+        Operation: Interface "LH ACM Operation";
+        TargetVersionLocal: Text;
+        TargetVersionTypeLocal: Text;
+    begin
+        Environment.GetBySystemId(Rec.SystemId);
+
+        Environment.CalcFields("Available Update Version");
+
+        // Defaults
+        if NewTargetVersion = '' then
+            TargetVersionLocal := Environment."Available Update Version"
+        else
+            TargetVersionLocal := NewTargetVersion;
+
+        if TargetVersionLocal = '' then
+            TargetVersionLocal := Environment.Version;
+
+        TargetVersionTypeLocal := 'GA';
+
+        Operation := Enum::"LH ACM Operation"::"Schedule Environment Update";
+        Operation.InitializeActionLog(
+                Environment."Tenant ID",
+                Environment."Environment Type",
+                Environment."Environment Name",
+                Enum::"LH ACM Operation"::"Schedule Environment Update",
+                '',
+                ActionLog);
+
+        ActionLog.SetParameter('targetVersionType', TargetVersionTypeLocal);
+        ActionLog.SetParameter('targetVersion', TargetVersionLocal);
+        ActionLog.SetParameter('ignoreUpdateWindow', Format(false));
+        if NewScheduleUpdateDate <> 0D then
+            ActionLog.SetParameter('selectedDateTime', Format(NewScheduleUpdateDate, 0, 9));
+
+        ActionLog.SetDescription();
+        ActionLog.Modify(true);
+
+        ActionLogMgr.ExecuteActionLog(ActionLog);
+
+        // Return an appropriate result code (no body necessary)
+        actionContext.SetResultCode(WebServiceActionResultCode::Updated);
+    end;
+
+    /// <summary>
+    /// Sets the preferred upgrade start and end date/time for the environment.
+    /// </summary>
+    /// <param name="ActionContext"></param>
+    [ServiceEnabled]
+    procedure SetUpgradeStartEndDate(StartTime: Text; EndTime: Text)
+    var
+        ActionLog: Record "LH ACM Action Log";
+        Environment: Record "LH ACM Customer Environment";
+        ActionLogMgr: Codeunit "LH ACM Action Log Manager";
+        TimeZone: Codeunit "Time Zone";
+        EndDateTime, StartDateTime, LocalStartDateTime, LocalEndDateTime : DateTime;
+        Operation: Interface "LH ACM Operation";
+        TimeZoneOffset: Duration;
+        ParametersMissingErr: Label 'Either Start Time or End Time must be provided.';
+    begin
+        Environment.GetBySystemId(Rec.SystemId);
+
+        // Defaults
+        if (StartTime = '') and (EndTime = '') then
+            Error(ParametersMissingErr);
+
+        Operation := Enum::"LH ACM Operation"::"Set Update Settings";
+        Operation.InitializeActionLog(
+                Environment."Tenant ID",
+                Environment."Environment Type",
+                Environment."Environment Name",
+                Enum::"LH ACM Operation"::"Set Update Settings",
+                '',
+                ActionLog);
+
+
+        if StartTime <> '' then
+            if not Evaluate(StartDateTime, StartTime.Trim(), 9) then
+                Error('Invalid start time format: %1. Expected ISO 8601 format like 2025-11-20T07:00:00Z', StartTime);
+
+        if EndTime <> '' then
+            if not Evaluate(EndDateTime, EndTime.Trim(), 9) then
+                Error('Invalid end time format: %1. Expected ISO 8601 format like 2025-11-20T22:00:00Z', EndTime);
+
+        // Convert UTC DateTime to environment's timezone, then extract Time
+        if StartDateTime <> 0DT then begin
+            TimeZoneOffset := TimeZone.GetTimezoneOffset(StartDateTime, Environment."Time Zone Id");
+            LocalStartDateTime := StartDateTime + TimeZoneOffset;
+            ActionLog.SetParameter('PreferredStartTime', Format(LocalStartDateTime, 0, '<Hours24,2><Filler Character,0>:<Minutes,2>'));
+        end else
+            ActionLog.SetParameter('PreferredStartTime', Format(Environment."Preferred Start Time", 0, '<Hours24,2><Filler Character,0>:<Minutes,2>'));
+
+        if EndDateTime <> 0DT then begin
+            TimeZoneOffset := TimeZone.GetTimezoneOffset(EndDateTime, Environment."Time Zone Id");
+            LocalEndDateTime := EndDateTime + TimeZoneOffset;
+            ActionLog.SetParameter('PreferredEndTime', Format(LocalEndDateTime, 0, '<Hours24,2><Filler Character,0>:<Minutes,2>'));
+        end else
+            ActionLog.SetParameter('PreferredEndTime', Format(Environment."Preferred End Time", 0, '<Hours24,2><Filler Character,0>:<Minutes,2>'));
+
+        ActionLog.SetParameter('timeZoneId', Environment."Time Zone Id");
+        ActionLog.SetDescription();
+        ActionLog.Modify(true);
+
+        ActionLogMgr.ExecuteActionLog(ActionLog);
     end;
 }

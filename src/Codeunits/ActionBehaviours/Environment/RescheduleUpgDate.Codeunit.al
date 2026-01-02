@@ -78,8 +78,10 @@ codeunit 70814 "LH ACM Reschedule Upg. Date" implements "LH ACM Operation"
     end;
 
     procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
+    var
+        Descriptionlbl: Label 'Rescheduling %1 upgrade', Comment = ' %1 = Environment Name';
     begin
-        exit(StrSubstNo('Rescheduling %1 upgrade', ActionLog."Environment Name"));
+        exit(StrSubstNo(Descriptionlbl, ActionLog."Environment Name"));
     end;
 
     local procedure GetDefaultErrorMessage(): Text

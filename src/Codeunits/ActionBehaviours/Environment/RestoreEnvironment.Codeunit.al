@@ -52,18 +52,32 @@ codeunit 70811 "LH ACM Restore Environment" implements "LH ACM Operation"
     end;
 
     procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        LHACMCustomerEnvironment: Record "LH ACM Customer Environment";
+        Environment: Codeunit "LH ACM Get Environment";
+        JsonObject, Parameters : JsonObject;
     begin
-        // Nothing to do besides refresh environments?
+        JsonObject.ReadFrom(Response);
+
+        Parameters := JsonObject.GetObject('parameters');
+
+        LHACMCustomerEnvironment.Init();
+        LHACMCustomerEnvironment."Tenant ID" := ActionLog."Tenant ID";
+        LHACMCustomerEnvironment."Environment Name" := Parameters.GetText('environmentName');
+        LHACMCustomerEnvironment.Insert(true);
+
+        Environment.GetEnvironment(LHACMCustomerEnvironment);
     end;
 
     procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]
     var
+        DescriptionLbl: Label 'Restoring %1 to %2 (%3)', Comment = ' %1 = Source Environment Name, %2 = target Environment Name, %3 = Environment Type';
         EnvironmentName: Text;
         EnvironmentType: Text;
     begin
         EnvironmentName := ActionLog.GetParameter('environmentName');
         EnvironmentType := ActionLog.GetParameter('environmentType');
-        exit(StrSubstNo('Restoring %1 to %2 (%3)', ActionLog."Environment Name", EnvironmentName, EnvironmentType));
+        exit(StrSubstNo(DescriptionLbl, ActionLog."Environment Name", EnvironmentName, EnvironmentType));
     end;
 
     local procedure GetDefaultErrorMessage(): Text

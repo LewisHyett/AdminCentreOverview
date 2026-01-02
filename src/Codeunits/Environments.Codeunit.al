@@ -12,7 +12,7 @@ codeunit 70800 "LH ACM Get Environment"
         ProcessReponse(CustomerTenant, AdminCentreAPI.GetEnvironments(CustomerTenant."Tenant ID"));
         Commit();
 
-        CustomerTenant.GetUsedStorageForEnvironments();
+        // CustomerTenant.GetUsedStorageForEnvironments();
     end;
 
     procedure GetEnvironment(var CustomerEnvironment: Record "LH ACM Customer Environment")
@@ -29,7 +29,7 @@ codeunit 70800 "LH ACM Get Environment"
         ProcessReponse(CustomerTenant, AdminCentreAPI.GetEnvironment(CustomerTenant."Tenant ID", EnvironmentName));
         Commit();
 
-        CustomerTenant.GetUsedStorageForEnvironments();
+        // CustomerTenant.GetUsedStorageForEnvironments();
     end;
 
     local procedure ProcessReponse(CustomerTenant: Record "LH ACM Customer Tenant"; Response: Text)

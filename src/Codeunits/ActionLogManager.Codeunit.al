@@ -45,7 +45,7 @@ codeunit 70815 "LH ACM Action Log Manager"
         RecoverEnvironment: Codeunit "LH ACM Recover Environment";
         SetUpdateDate: Codeunit "LH ACM Reschedule Upg. Date";
         RestoreEnvironment: Codeunit "LH ACM Restore Environment";
-        SetEnvironmentVersion: Codeunit "LH ACM Set Environment Version";
+        ScheduleEnvironmentUpdate: Codeunit "LH ACM Schedule Env. Update";
         SetUpdateSettings: Codeunit "LH ACM Set Update Settings";
         UpgradeEnvironment: Codeunit "LH ACM Set Update Settings";
         UninstallAppOp: Codeunit "LH ACM Uninstall App Operation";
@@ -72,8 +72,8 @@ codeunit 70815 "LH ACM Action Log Manager"
                 exit(DeleteEnvironment);
             OperationType::"Set Update Settings":
                 exit(SetUpdateSettings);
-            OperationType::"Set Upgrade Values":
-                exit(SetEnvironmentVersion);
+            OperationType::"Schedule Environment Update":
+                exit(ScheduleEnvironmentUpdate);
             OperationType::"Reschedule Upgrade":
                 exit(SetUpdateDate);
             else

@@ -65,8 +65,19 @@ codeunit 70809 "LH ACM Copy Environment" implements "LH ACM Operation"
     end;
 
     procedure HandleSuccessUpdate(var ActionLog: Record "LH ACM Action Log"; Response: Text)
+    var
+        LHACMCustomerEnvironment: Record "LH ACM Customer Environment";
+        Environment: Codeunit "LH ACM Get Environment";
+        JsonObject: JsonObject;
     begin
-        // Nothing to do besides refresh environments?
+        JsonObject.ReadFrom(Response);
+
+        LHACMCustomerEnvironment.Init();
+        LHACMCustomerEnvironment."Tenant ID" := ActionLog."Tenant ID";
+        LHACMCustomerEnvironment."Environment Name" := JsonObject.GetText('environmentName');
+        LHACMCustomerEnvironment.Insert(true);
+
+        Environment.GetEnvironment(LHACMCustomerEnvironment);
     end;
 
     procedure GetDescription(var ActionLog: Record "LH ACM Action Log"): Text[250]

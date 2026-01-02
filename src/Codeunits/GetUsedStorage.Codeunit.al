@@ -12,7 +12,27 @@ codeunit 70803 "LH ACM Admin Get Used Storage"
     var
         AdminCentreAPI: Codeunit "LH ACM Admin Centre API";
 
-    procedure ProcessUsedStorage(TenantId: Text[50]; ResponseText: Text)
+    procedure GetUsedStorageForEnvironment(var CustomerEnvironment: Record "LH ACM Customer Environment")
+    var
+        CustomerTenant: Record "LH ACM Customer Tenant";
+        Response: Text;
+    begin
+        if not CustomerTenant.Get(CustomerEnvironment."Tenant ID") then
+            exit;
+
+        Response := AdminCentreAPI.GetUsedStorageForEnvironment(CustomerTenant."Tenant ID", CustomerEnvironment."Environment Name");
+        ProcessUsedStorage(CustomerTenant."Tenant ID", Response);
+    end;
+
+    procedure GetUsedStorageForEnvironments(TenantId: Text[50])
+    var
+        Response: Text;
+    begin
+        Response := AdminCentreAPI.GetUsedStorageForEnvironments(TenantId);
+        ProcessUsedStorage(TenantId, Response);
+    end;
+
+    local procedure ProcessUsedStorage(TenantId: Text[50]; ResponseText: Text)
     var
         JsonArray: JsonArray;
         EnvironmentToken: JsonToken;
@@ -50,25 +70,5 @@ codeunit 70803 "LH ACM Admin Get Used Storage"
         StorageInKB := EnvironmentObj.GetBigInteger('databaseStorageInKilobytes', true);
         CustomerEnvironment."Used Size (GB)" := Round(StorageInKB / 1024 / 1024, 0.01);
         CustomerEnvironment.Modify(true);
-    end;
-
-    procedure GetUsedStorageForEnvironment(var CustomerEnvironment: Record "LH ACM Customer Environment")
-    var
-        CustomerTenant: Record "LH ACM Customer Tenant";
-        Response: Text;
-    begin
-        if not CustomerTenant.Get(CustomerEnvironment."Tenant ID") then
-            exit;
-
-        Response := AdminCentreAPI.GetUsedStorageForEnvironment(CustomerTenant."Tenant ID", CustomerEnvironment."Environment Name");
-        ProcessUsedStorage(CustomerTenant."Tenant ID", Response);
-    end;
-
-    procedure GetUsedStorageForEnvironments(TenantId: Text[50])
-    var
-        Response: Text;
-    begin
-        Response := AdminCentreAPI.GetUsedStorageForEnvironments(TenantId);
-        ProcessUsedStorage(TenantId, Response);
     end;
 }

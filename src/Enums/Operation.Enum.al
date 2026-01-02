@@ -47,10 +47,10 @@ enum 70802 "LH ACM Operation" implements "LH ACM Operation"
         Caption = 'Cancel App Update';
         Implementation = "LH ACM Operation" = "LH ACM Ccl. App Update Op.";
     }
-    value(10; "Set Upgrade Values")
+    value(10; "Schedule Environment Update")
     {
-        Caption = 'Set Environment Version';
-        Implementation = "LH ACM Operation" = "LH ACM Set Environment Version";
+        Caption = 'Schedule Environment Update';
+        Implementation = "LH ACM Operation" = "LH ACM Schedule Env. Update";
     }
     value(11; "Set Update Settings")
     {

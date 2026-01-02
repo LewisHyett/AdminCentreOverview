@@ -88,6 +88,7 @@ codeunit 70806 "LH ACM Action Log Opp Queue"
         end;
         ActionLog.Modify(true);
 
-        ActionLog.GetImplementation().HandleSuccessUpdate(ActionLog, Result);
+        if ActionLog."Operation Status" = "LH ACM Operation Status"::Succeeded then
+            ActionLog.GetImplementation().HandleSuccessUpdate(ActionLog, Result);
     end;
 }
